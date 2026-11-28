@@ -122,10 +122,13 @@
   pre code { font-size: 1em; }
 
   table { width: 100%; border-collapse: collapse; font-size: .9rem; margin: 0 0 1.2rem; }
-  th, td { text-align: left; padding: .5rem .6rem .5rem 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th, td { text-align: left; padding: .5rem .6rem .5rem 0; border-bottom: 1px solid var(--line); vertical-align: top; overflow-wrap: anywhere; }
   th { font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
   td:first-child { padding-right: 1.1rem; }
   td code { font-size: .82rem; }
+  table.how th:first-child, table.how td:first-child { width: 16%; }
+  table.how th:nth-child(3), table.how td:nth-child(3) { width: 27%; }
+  .formula { display: block; margin: .35rem 0 .1rem; font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace; font-size: .8rem; line-height: 1.5; }
 
   dl.facts {
     display: grid;
@@ -290,11 +293,11 @@ println(brief.text)</code></pre>
 
   <section id="how">
     <h2>How it works</h2>
-    <table>
+    <table class="how">
       <thead><tr><th>Mechanism</th><th>What it does</th><th>Why it matters</th></tr></thead>
       <tbody>
         <tr><td>Center</td><td>The best planner and reviewer splits the goal into a deliverable, acceptance criteria and tasks. With three or more members it takes no task itself.</td><td>Someone owns quality end to end.</td></tr>
-        <tr><td>Dispatch market</td><td>Every member bids on every task: <code>rate/10 + 0.12·named − 0.22·load/lanes − 0.40·center</code>, where <code>rate</code> is the vendor prior bent by live success rate and latency.</td><td>The best model no longer swallows the plan. In the benchmark, a planner that names one model for <em>every</em> task still ends with the work spread across four.</td></tr>
+        <tr><td>Dispatch market</td><td>Every member bids on every task:<span class="formula">rate/10 + 0.12·named − 0.22·load/lanes − 0.40·center</span>where <code>rate</code> is the vendor prior bent by live success rate and latency.</td><td>The best model no longer swallows the plan. In the benchmark, a planner that names one model for <em>every</em> task still ends with the work spread across four.</td></tr>
         <tr><td>Shared board</td><td>Members end replies with a short <code>[board]</code> block of facts, decisions, warnings and questions. It is stripped from the deliverable and fed to everyone who starts later.</td><td>Members that do not depend on each other still stop duplicating and contradicting each other.</td></tr>
         <tr><td>Rival cross-check</td><td>When a result lands, an idle member from a <em>different vendor</em> reviews it in the background. Problems are pinned to the board as warnings the composer must fix.</td><td>Different companies have different blind spots.</td></tr>
         <tr><td>Failover &amp; benching</td><td>Empty replies, refusals, usage-limit notices, HTTP errors and replies that merely repeat the prompt pass the same prompt to the next best idle member. Cut-off replies are continued, nothing is graded or saved before it passes the save gate, limit hits and auth errors bench a member for 15 minutes, and if the center fails the next best planner takes over.</td><td>A quota or an outage costs seconds, not the job.</td></tr>
