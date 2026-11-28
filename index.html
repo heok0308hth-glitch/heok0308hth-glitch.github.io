@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taehyeok Heo (허태혁) — Research, Papers and Projects</title>
+<meta name="description" content="Taehyeok Heo (허태혁) — student. Sixteen solo-authored research papers on graph theory, Ramsey bounds, number theory, AI theory and game theory, each with a PDF and reproduction certificate, plus open-source projects in Kotlin and on-device speech.">
+<meta name="author" content="Taehyeok Heo">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://heok0308hth-glitch.github.io/">
+<meta property="og:type" content="profile">
+<meta property="og:site_name" content="Taehyeok Heo">
+<meta property="og:title" content="Taehyeok Heo (허태혁) — Research, Papers and Projects">
+<meta property="og:description" content="Sixteen solo-authored research papers with PDFs and reproduction certificates, and open-source projects — graph theory, Ramsey bounds, number theory, AI theory, game theory.">
+<meta property="og:url" content="https://heok0308hth-glitch.github.io/">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Taehyeok Heo (허태혁) — Research, Papers and Projects">
+<meta name="twitter:description" content="Sixteen solo-authored research papers with PDFs and reproduction certificates, and open-source projects.">
+<style>
+  :root {
+    --bg: #ffffff;
+    --fg: #15171c;
+    --muted: #5b6170;
+    --line: #e4e6eb;
+    --line-strong: #d2d6dd;
+    --accent: #1f5fa8;
+    --chip-bg: #f4f5f7;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0d0f12;
+      --fg: #e8eaef;
+      --muted: #9aa2b1;
+      --line: #23272e;
+      --line-strong: #2f343d;
+      --accent: #86aef5;
+      --chip-bg: #16191e;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 46rem; margin: 0 auto; padding: 3.5rem 1.25rem 5rem; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; text-underline-offset: 2px; }
+  a:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
+
+  header.intro { padding-bottom: 2.25rem; border-bottom: 1px solid var(--line); }
+  h1 {
+    margin: 0 0 .35rem;
+    font-size: 2rem;
+    line-height: 1.2;
+    letter-spacing: -0.015em;
+    font-weight: 700;
+  }
+  h1 .ko { font-weight: 500; font-size: 1.45rem; color: var(--muted); margin-left: .45rem; }
+  .role { margin: 0 0 1.15rem; color: var(--muted); font-size: .95rem; }
+  .role .sep { margin: 0 .5rem; opacity: .55; }
+  .intro p { margin: 0 0 1rem; max-width: 40rem; }
+  .intro p:last-child { margin-bottom: 0; }
+  .links { margin-top: 1.35rem; display: flex; flex-wrap: wrap; gap: .5rem; }
+  .links a {
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    padding: .25rem .75rem;
+    font-size: .875rem;
+    color: var(--fg);
+    transition: border-color .15s ease, color .15s ease;
+  }
+  .links a:hover { border-color: var(--accent); color: var(--accent); text-decoration: none; }
+
+  section { padding-top: 2.5rem; }
+  h2 {
+    margin: 0 0 .25rem;
+    font-size: .78rem;
+    font-weight: 600;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .section-note { margin: 0 0 1.5rem; color: var(--muted); font-size: .9rem; }
+
+  .project {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: .15rem 1rem;
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .project:first-of-type { border-top: 1px solid var(--line); }
+  .project h3 { margin: 0; font-size: 1rem; font-weight: 600; }
+  .project h3 a { color: var(--fg); }
+  .project h3 a:hover { color: var(--accent); }
+  .project p { grid-column: 1 / -1; margin: .2rem 0 0; color: var(--muted); font-size: .92rem; }
+  .project .meta {
+    font-size: .78rem;
+    color: var(--muted);
+    font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+    white-space: nowrap;
+  }
+
+  ol.papers { list-style: none; margin: 0; padding: 0; }
+  ol.papers > li {
+    display: grid;
+    grid-template-columns: 2.1rem 1fr;
+    gap: 0 .85rem;
+    padding: 1.05rem 0;
+    border-bottom: 1px solid var(--line);
+    scroll-margin-top: 1rem;
+  }
+  ol.papers > li:first-child { border-top: 1px solid var(--line); }
+  .num {
+    font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+    font-size: .82rem;
+    color: var(--muted);
+    padding-top: .28rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .paper-title { margin: 0; font-size: .98rem; font-weight: 600; line-height: 1.45; }
+  .paper-title .lang-en { font-weight: 600; }
+  .paper-ko { margin: .2rem 0 0; color: var(--muted); font-size: .9rem; }
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .4rem;
+    margin-top: .5rem;
+    font-size: .78rem;
+    color: var(--muted);
+  }
+  .tags .field { background: var(--chip-bg); border-radius: 4px; padding: .05rem .4rem; }
+  .tags .pages { font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace; }
+  .tags a { font-weight: 500; }
+  .tags .dot { opacity: .5; }
+
+  .ongoing .paper-title { font-weight: 600; }
+  .badge {
+    display: inline-block;
+    font-size: .7rem;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    border-radius: 3px;
+    padding: 0 .32rem;
+    margin-left: .45rem;
+    vertical-align: 2px;
+  }
+
+  footer {
+    margin-top: 3.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: .82rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: .5rem;
+  }
+  footer a { color: var(--muted); text-decoration: underline; text-underline-offset: 2px; }
+  footer a:hover { color: var(--accent); }
+
+  @media (max-width: 30rem) {
+    .wrap { padding: 2.5rem 1.1rem 4rem; }
+    h1 { font-size: 1.65rem; }
+    h1 .ko { display: block; margin: .2rem 0 0; font-size: 1.15rem; }
+    .project { grid-template-columns: 1fr; }
+    .project .meta { margin-top: .3rem; }
+    ol.papers > li { grid-template-columns: 1.6rem 1fr; gap: 0 .6rem; }
+  }
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Person",
+      "@id": "https://heok0308hth-glitch.github.io/#person",
+      "name": "Taehyeok Heo",
+      "alternateName": "허태혁",
+      "url": "https://heok0308hth-glitch.github.io/",
+      "jobTitle": "Student",
+      "description": "Student working on discrete mathematics, algorithms, and the theory of AI systems. Sixteen solo-authored research papers with PDFs and reproduction certificates.",
+      "knowsAbout": ["Graph theory", "Ramsey theory", "Combinatorial search", "Number theory", "Game theory", "Theory of machine learning", "Android development"],
+      "sameAs": [
+        "https://github.com/heok0308hth-glitch",
+        "https://github.com/heok0308hth-glitch/Research_paper",
+        "https://github.com/heok0308hth-glitch/HJTK",
+        "https://github.com/heok0308hth-glitch/ensemble",
+        "https://github.com/heok0308hth-glitch/Korean_voice"
+      ]
+    },
+    {
+      "@type": "ItemList",
+      "name": "Open-source projects",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "item": {
+            "@type": "SoftwareSourceCode",
+            "name": "Research_paper",
+            "description": "Sixteen solo-authored research papers with full PDFs and reproduction certificates.",
+            "codeRepository": "https://github.com/heok0308hth-glitch/Research_paper",
+            "programmingLanguage": "Python",
+            "author": { "@id": "https://heok0308hth-glitch.github.io/#person" }
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "item": {
+            "@type": "SoftwareSourceCode",
+            "name": "HJTK",
+            "description": "An Android assistant that installs no model of its own: it signs into several AI chat services and conducts them as one team.",
+            "codeRepository": "https://github.com/heok0308hth-glitch/HJTK",
+            "programmingLanguage": "Kotlin",
+            "author": { "@id": "https://heok0308hth-glitch.github.io/#person" }
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "item": {
+            "@type": "SoftwareSourceCode",
+            "name": "ensemble",
+            "description": "Kotlin multi-agent orchestration SDK and Android app that runs several model providers as one team.",
+            "codeRepository": "https://github.com/heok0308hth-glitch/ensemble",
+            "programmingLanguage": "Kotlin",
+            "author": { "@id": "https://heok0308hth-glitch.github.io/#person" }
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "item": {
+            "@type": "SoftwareSourceCode",
+            "name": "Korean_voice",
+            "description": "On-device Korean neural text-to-speech and voice cloning for Android, on ONNX Runtime, with no cloud and no account.",
+            "codeRepository": "https://github.com/heok0308hth-glitch/Korean_voice",
+            "programmingLanguage": "Kotlin",
+            "author": { "@id": "https://heok0308hth-glitch.github.io/#person" }
+          }
+        }
+      ]
+    },
+    {
+      "@type": "ItemList",
+      "name": "Research papers",
+      "itemListOrder": "https://schema.org/ItemListOrderAscending",
+      "numberOfItems": 16,
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "item": { "@type": "ScholarlyArticle", "name": "Burning Graphs with Heterogeneous Thresholds: The Ignition Profile, Exact Algorithms, and the Price of Round Budgets", "url": "https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/01-heterogeneous-threshold-burning/paper.pdf", "author": { "@id": "https://heok0308hth-glitch.github.io/#person" }, "about": "Graph theory", "datePublished": "2026-11-21" } },
+        { "@type": "ListItem", "position": 2, "item": { "@type": "ScholarlyArticle", "name": "Costly Questions, Lying Answers: Exact Computation and Its Limits for Priced q-ary Search with an Adversarial Lie Budget", "url": "https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/02-costly-questions-lying-answers/paper.pdf", "author": { "@id": "https://heok0308hth-glitch.github.io/#person" }, "about": "Combinatorial search", "datePublished": "2026-11-21" } },
+        { "@type": "ListItem", "position": 3, "item": { "@type": "ScholarlyArticle", "name": "A new lower bound R(5,24) ≥ 565 from two-block cyclotomic graphs", "url": "https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/03-ramsey-R5-24/R5_24_paper.pdf", "author": { "@id": "https://heok0308hth-glitch.github.io/#person" }, "about": "Ramsey theory", "datePublished": "2026-11-13" } },
+        { "@type": "ListItem", "position": 4, "item": { "@type": "ScholarlyArticle", "name": "Probabilistic Response Reconciliation and Minimal Human-in-the-Loop Scheduling in Asynchronous Multi-Carrier Orchestration", "url": "https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/04-async-carrier-orchestration/paper.pdf", "author": { "@id": "https://heok0308hth-glitch.github.io/#person" }, "about": "Distributed systems", "datePublished": "2026-11-23" } },
+        { "@type": "ListItem", "position": 5, "item": { "@type": "ScholarlyArticle", "name": "Residue-Class Transition Matrices and Nontrivial Cycles of Generalized Collatz Maps", "url": "https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/05-generalized-collatz/paper.pdf", "author": { "@id": "https://heok0308hth-glitch.github.io/#person" }, "about": "Number theory", "datePublished": "2026-11-23" } },
+        { "@type": "ListItem", "position": 6, "item": { "@type": "ScholarlyArticle", "name": "The Innovation Paradox and Social Acceptance: Bistability and the Closed Form of Its Width", "url": "https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/06-innovation-paradox/paper.pdf", "author": { "@id": "https://heok0308hth-glitch.github.io/#person" }, "about": "Social physics", "datePublished": "2026-11-23" } },
+        { "@type": "ListItem", "position": 7, "item": { "@type": "ScholarlyArticle", "name": "The Ontological Relationship between Time and Space", "url": "https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/07-spacetime-ontology/paper.pdf", "author": { "@id": "https://heok0308hth-glitch.github.io/#person" }, "about": "Mathematical physics", "datePublished": "2026-11-23" } },
+        { "@type": "ListItem", "position": 8, "item": { "@type": "ScholarlyArticle", "name": "The Multi-Turn Self-Correction Paradox: Wrong-Answer Lock-In under Asymmetric Verifier Noise and Optimal Stopping Rules", "url": "https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/08-self-correction-paradox/paper.pdf", "author": { "@id": "https://heok0308hth-glitch.github.io/#person" }, "about": "AI theory", "datePublished": "2026-11-23" } },
+        { "@type": "ListItem", "position": 9, "item": { "@type": "ScholarlyArticle", "name": "Two-Block Cyclotomic Graphs: Algebraic Structure, Isomorphism Reduction, and the Effect of Block Selection on Ramsey Lower Bounds", "url": "https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/09-cyclotomic-ramsey/paper.pdf", "author": { "@id": "https://heok0308hth-glitch.github.io/#person" }, "about": "Ramsey theory", "datePublished": "2026-11-23" } },
+        { "@type": "ListItem", "position": 10, "item": { "@type": "ScholarlyArticle", "name": "Topological Shadows of Frozen Random Networks: The Topological Dimension Cannot Replace Width", "url": "https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/10-topological-shadow/paper.pdf", "author": { "@id": "https://heok0308hth-glitch.github.io/#person" }, "about": "AI theory", "datePublished": "2026-11-23" } },
+        { "@type": "ListItem", "position": 11, "item": { "@type": "ScholarlyArticle", "name": "Breaking Time-Reversal Symmetry in Reasoning: The Information Deficit and Search Gain of Reverse-Time CoT", "url": "https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/11-reverse-time-cot/paper.pdf", "author": { "@id": "https://heok0308hth-glitch.github.io/#person" }, "about": "AI theory", "datePublished": "2026-11-23" } },
+        { "@type": "ListItem", "position": 12, "item": { "@type": "ScholarlyArticle", "name": "Dynamics of Self-Replicating Prompt Parasites in Multi-Agent Shared Memory and Thymic Immune Attention", "url": "https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/12-immune-attention/paper.pdf", "author": { "@id": "https://heok0308hth-glitch.github.io/#person" }, "about": "AI security", "datePublished": "2026-11-23" } },
+        { "@type": "ListItem", "position": 13, "item": { "@type": "ScholarlyArticle", "name": "Incompleteness of Self-Referential Verifiers and Consensus Collapse in Multi-Agent Systems", "url": "https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/13-self-referential-verifiers/paper.pdf", "author": { "@id": "https://heok0308hth-glitch.github.io/#person" }, "about": "Computability theory", "datePublished": "2026-11-23" } },
+        { "@type": "ListItem", "position": 14, "item": { "@type": "ScholarlyArticle", "name": "Non-Transitive Meta-Games: Nash Equilibrium Collapse and Braess Paradox", "url": "https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/14-nontransitive-meta-braess/paper.pdf", "author": { "@id": "https://heok0308hth-glitch.github.io/#person" }, "about": "Game theory", "datePublished": "2026-11-23" } },
+        { "@type": "ListItem", "position": 15, "item": { "@type": "ScholarlyArticle", "name": "Irreversible Memory Compression in a Finite Context Window: The Spending-Unit Cliff, the Two-Factor Survival Law, and the Design Boundary", "url": "https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/15-context-compression-collapse/paper.pdf", "author": { "@id": "https://heok0308hth-glitch.github.io/#person" }, "about": "Information theory", "datePublished": "2026-11-24" } },
+        { "@type": "ListItem", "position": 16, "item": { "@type": "ScholarlyArticle", "name": "Reflexive Order-Book Phase Transitions under Finite Latency and Discrete Ticks: Maker Withdrawal Cascades and the Circuit-Breaker Magnet Paradox", "url": "https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/16-orderbook-phase-transition/paper.pdf", "author": { "@id": "https://heok0308hth-glitch.github.io/#person" }, "about": "Market microstructure", "datePublished": "2026-11-24" } }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="intro">
+    <h1>Taehyeok Heo <span class="ko">허태혁</span></h1>
+    <p class="role">Student<span class="sep">·</span>Discrete mathematics, algorithms, and the theory of AI systems</p>
+    <p>I write small, exact papers: compute the problem at a size where the answer is provable, attach a certificate that anyone can re-run, and keep the claims the computation took back in the text. Sixteen of them are public, each with a typeset PDF and its reproduction material.</p>
+    <p>Alongside the papers I build Android software — an assistant that conducts several language models as one team, and an on-device Korean speech engine that needs no cloud.</p>
+    <div class="links">
+      <a href="https://github.com/heok0308hth-glitch">GitHub</a>
+      <a href="https://github.com/heok0308hth-glitch/Research_paper">All papers</a>
+      <a href="#papers">Papers on this page</a>
+      <a href="#projects">Projects</a>
+    </div>
+  </header>
+
+  <section id="projects">
+    <h2>Projects</h2>
+    <p class="section-note">Public repositories. Source, releases and documentation are in each one.</p>
+
+    <div class="project">
+      <h3><a href="https://github.com/heok0308hth-glitch/Research_paper">Research_paper</a></h3>
+      <span class="meta">Python</span>
+      <p>Sixteen solo-authored research papers with full PDFs, figure sets and reproduction certificates.</p>
+    </div>
+
+    <div class="project">
+      <h3><a href="https://github.com/heok0308hth-glitch/HJTK">HJTK</a></h3>
+      <span class="meta">Kotlin</span>
+      <p>An Android assistant that installs no model of its own: it signs into several AI chat services and conducts them as one team — task bidding, a shared board, cross-checks, one-tap approval.</p>
+    </div>
+
+    <div class="project">
+      <h3><a href="https://github.com/heok0308hth-glitch/ensemble">ensemble</a></h3>
+      <span class="meta">Kotlin</span>
+      <p>Multi-agent orchestration SDK and Android app: several model providers run as one team, with sprints, cross-vendor review and a shared board.</p>
+    </div>
+
+    <div class="project">
+      <h3><a href="https://github.com/heok0308hth-glitch/Korean_voice">Korean_voice</a></h3>
+      <span class="meta">Kotlin</span>
+      <p>On-device Korean neural text-to-speech and voice cloning for Android, on ONNX Runtime — no cloud, no account.</p>
+    </div>
+  </section>
+
+  <section id="papers">
+    <h2>Research papers</h2>
+    <p class="section-note">Solo-authored, unpublished drafts. Each entry links to its typeset PDF and, where it exists, its source text. Titles are the papers' own; the line below each is a one-sentence description.</p>
+
+    <ol class="papers">
+      <li id="p1">
+        <span class="num">01</span>
+        <div>
+          <p class="paper-title"><span class="lang-en">Burning Graphs with Heterogeneous Thresholds: The Ignition Profile, Exact Algorithms, and the Price of Round Budgets</span></p>
+          <p class="paper-ko">이질적 임계값을 갖는 그래프 연소 — 점화 프로파일, 정확 알고리즘, 그리고 라운드 예산의 값</p>
+          <div class="tags"><span class="field">Graph theory</span><span class="pages">19 pp</span><span class="dot">·</span><a href="https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/01-heterogeneous-threshold-burning/paper.pdf">PDF</a><a href="https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/01-heterogeneous-threshold-burning/paper.md">Source</a></div>
+        </div>
+      </li>
+
+      <li id="p2">
+        <span class="num">02</span>
+        <div>
+          <p class="paper-title"><span class="lang-en">Costly Questions, Lying Answers: Exact Computation and Its Limits for Priced q-ary Search with an Adversarial Lie Budget</span></p>
+          <p class="paper-ko">값비싼 질문, 거짓말하는 대답 — 가격 있는 q진 거짓말 탐색의 정확 계산과 그 한계</p>
+          <div class="tags"><span class="field">Combinatorial search</span><span class="pages">16 pp</span><span class="dot">·</span><a href="https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/02-costly-questions-lying-answers/paper.pdf">PDF</a><a href="https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/02-costly-questions-lying-answers/paper.md">Source</a></div>
+        </div>
+      </li>
+
+      <li id="p3">
+        <span class="num">03</span>
+        <div>
+          <p class="paper-title"><span class="lang-en">A new lower bound R(5,24) ≥ 565 from two-block cyclotomic graphs</span></p>
+          <p class="paper-ko">두 블록 사이클로토믹 그래프로 얻은 램지 수 새 하한 — 564개 정점 증인과 검증 인증서</p>
+          <div class="tags"><span class="field">Ramsey theory</span><span class="pages">4 pp</span><span class="dot">·</span><a href="https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/03-ramsey-R5-24/R5_24_paper.pdf">PDF</a><a href="https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/03-ramsey-R5-24/R5_24_certificate.zip">Certificate (zip)</a></div>
+        </div>
+      </li>
+
+      <li id="p4">
+        <span class="num">04</span>
+        <div>
+          <p class="paper-title"><span class="lang-en">Probabilistic Response Reconciliation and Minimal Human-in-the-Loop Scheduling in Asynchronous Multi-Carrier Orchestration</span></p>
+          <p class="paper-ko">비동기 다중 캐리어 오케스트레이션의 확률적 응답 정합과 최소 인간 개입 스케줄링</p>
+          <div class="tags"><span class="field">Distributed systems</span><span class="pages">14 pp</span><span class="dot">·</span><a href="https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/04-async-carrier-orchestration/paper.pdf">PDF</a><a href="https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/04-async-carrier-orchestration/paper.md">Source</a></div>
+        </div>
+      </li>
+
+      <li id="p5">
+        <span class="num">05</span>
+        <div>
+          <p class="paper-title"><span class="lang-en">Residue-Class Transition Matrices and Nontrivial Cycles of Generalized Collatz Maps: Resonance Gaps, the Two-Bit Entropy Law, and dℤ Renormalisation</span></p>
+          <p class="paper-ko">일반화 콜라츠 사상의 잉여류 전이 행렬과 비자명 순환 — 2비트 엔트로피 법칙과 공명 갭</p>
+          <div class="tags"><span class="field">Number theory</span><span class="pages">14 pp</span><span class="dot">·</span><a href="https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/05-generalized-collatz/paper.pdf">PDF</a><a href="https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/05-generalized-collatz/paper.md">Source</a></div>
+        </div>
+      </li>
+
+      <li id="p6">
+        <span class="num">06</span>
+        <div>
+          <p class="paper-title"><span class="lang-en">The Innovation Paradox and Social Acceptance: Bistability and the Closed Form of Its Width under Network Complementarity, Legitimacy Learning and Reconstructive Recall</span></p>
+          <p class="paper-ko">혁신의 역설과 사회적 수용 — 이중안정성과 이력 폭 K − w의 닫힌 형태</p>
+          <div class="tags"><span class="field">Social physics</span><span class="pages">19 pp</span><span class="dot">·</span><a href="https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/06-innovation-paradox/paper.pdf">PDF</a><a href="https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/06-innovation-paradox/paper.md">Source</a></div>
+        </div>
+      </li>
+
+      <li id="p7">
+        <span class="num">07</span>
+        <div>
+          <p class="paper-title"><span class="lang-en">The Ontological Relationship between Time and Space: Is Time a Representation of State Change within Space, or an Independent Dimension?</span></p>
+          <p class="paper-ko">시간과 공간의 존재론적 관계 — Page–Wootters 조건화와 Barbour–Jacobi 내적 시간의 검증</p>
+          <div class="tags"><span class="field">Mathematical physics</span><span class="pages">15 pp</span><span class="dot">·</span><a href="https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/07-spacetime-ontology/paper.pdf">PDF</a><a href="https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/07-spacetime-ontology/paper.md">Source</a></div>
+        </div>
+      </li>
+
+      <li id="p8">
+        <span class="num">08</span>
+        <div>
+          <p class="paper-title"><span class="lang-en">The Multi-Turn Self-Correction Paradox: Wrong-Answer Lock-In under Asymmetric Verifier Noise and Optimal Stopping Rules</span></p>
+          <p class="paper-ko">다중 턴 자기수정의 역설 — 비대칭 검증기 잡음 하의 오답 고착과 최적 정지 규칙</p>
+          <div class="tags"><span class="field">AI theory</span><span class="pages">16 pp</span><span class="dot">·</span><a href="https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/08-self-correction-paradox/paper.pdf">PDF</a><a href="https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/08-self-correction-paradox/paper.md">Source</a></div>
+        </div>
+      </li>
+
+      <li id="p9">
+        <span class="num">09</span>
+        <div>
+          <p class="paper-title"><span class="lang-en">Two-Block Cyclotomic Graphs: Algebraic Structure, Isomorphism Reduction, and the Effect of Block Selection on Ramsey Lower Bounds</span></p>
+          <p class="paper-ko">2-블록 사이클로토믹 그래프의 대수적 구조와 램지 하한 — 동형류 축소와 블록 선택의 효과</p>
+          <div class="tags"><span class="field">Ramsey theory</span><span class="pages">14 pp</span><span class="dot">·</span><a href="https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/09-cyclotomic-ramsey/paper.pdf">PDF</a><a href="https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/09-cyclotomic-ramsey/paper.md">Source</a></div>
+        </div>
+      </li>
+
+      <li id="p10">
+        <span class="num">10</span>
+        <div>
+          <p class="paper-title"><span class="lang-en">Topological Shadows of Frozen Random Networks: The Topological Dimension Cannot Replace Width — the Boundary of Expressive Power Measured with Zero Weight Updates</span></p>
+          <p class="paper-ko">동결 랜덤망의 위상적 그림자 — 위상 차원은 너비를 대체하지 못한다</p>
+          <div class="tags"><span class="field">AI theory</span><span class="pages">13 pp</span><span class="dot">·</span><a href="https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/10-topological-shadow/paper.pdf">PDF</a><a href="https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/10-topological-shadow/paper.md">Source</a></div>
+        </div>
+      </li>
+
+      <li id="p11">
+        <span class="num">11</span>
+        <div>
+          <p class="paper-title"><span class="lang-en">Breaking Time-Reversal Symmetry in Reasoning: The Information Deficit and Search Gain of Reverse-Time CoT — the Exact Location of the Sample-Complexity Reversal</span></p>
+          <p class="paper-ko">추론의 시간역전 대칭성 깨짐 — 역방향 CoT의 정보 결핍과 탐색 이득</p>
+          <div class="tags"><span class="field">AI theory</span><span class="pages">15 pp</span><span class="dot">·</span><a href="https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/11-reverse-time-cot/paper.pdf">PDF</a><a href="https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/11-reverse-time-cot/paper.md">Source</a></div>
+        </div>
+      </li>
+
+      <li id="p12">
+        <span class="num">12</span>
+        <div>
+          <p class="paper-title"><span class="lang-en">Dynamics of Self-Replicating Prompt Parasites in Multi-Agent Shared Memory and Thymic Immune Attention: Why Self–Nonself Discrimination Cannot See Replication — R0, Mutation, and Danger Signals</span></p>
+          <p class="paper-ko">자기복제 프롬프트 기생 바이러스 역학과 흉선 면역 어텐션 — R₀와 쌍안정 임계</p>
+          <div class="tags"><span class="field">AI security</span><span class="pages">14 pp</span><span class="dot">·</span><a href="https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/12-immune-attention/paper.pdf">PDF</a><a href="https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/12-immune-attention/paper.md">Source</a></div>
+        </div>
+      </li>
+
+      <li id="p13">
+        <span class="num">13</span>
+        <div>
+          <p class="paper-title"><span class="lang-en">Incompleteness of Self-Referential Verifiers and Consensus Collapse in Multi-Agent Systems</span></p>
+          <p class="paper-ko">자기참조 검증기의 불완전성과 다중 에이전트 합의 붕괴 임계 — 대각 사각지대와 증명 폭 대 감사 폭</p>
+          <div class="tags"><span class="field">Computability theory</span><span class="pages">16 pp</span><span class="dot">·</span><a href="https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/13-self-referential-verifiers/paper.pdf">PDF</a><a href="https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/13-self-referential-verifiers/paper.md">Source</a></div>
+        </div>
+      </li>
+
+      <li id="p14">
+        <span class="num">14</span>
+        <div>
+          <p class="paper-title"><span class="lang-en">Non-Transitive Meta-Games: Nash Equilibrium Collapse and Braess Paradox — Why Strong Strategies and Shortcut Actions Move the Equilibrium while Lowering Welfare</span></p>
+          <p class="paper-ko">비추이적 메타게임의 내시 균형 붕괴와 브라에스 역설</p>
+          <div class="tags"><span class="field">Game theory</span><span class="pages">16 pp</span><span class="dot">·</span><a href="https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/14-nontransitive-meta-braess/paper.pdf">PDF</a><a href="https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/14-nontransitive-meta-braess/paper.md">Source</a></div>
+        </div>
+      </li>
+
+      <li id="p15">
+        <span class="num">15</span>
+        <div>
+          <p class="paper-title"><span class="lang-en">Irreversible Memory Compression in a Finite Context Window: The Spending-Unit Cliff, the Two-Factor Survival Law, and the Design Boundary</span></p>
+          <p class="paper-ko">유한 문맥 창의 비가역 기억 압축과 정보 붕괴 임계 — 요약은 왜 절반을 잃는가</p>
+          <div class="tags"><span class="field">Information theory</span><span class="pages">16 pp</span><span class="dot">·</span><a href="https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/15-context-compression-collapse/paper.pdf">PDF</a><a href="https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/15-context-compression-collapse/paper.md">Source</a></div>
+        </div>
+      </li>
+
+      <li id="p16">
+        <span class="num">16</span>
+        <div>
+          <p class="paper-title"><span class="lang-en">Reflexive Order-Book Phase Transitions under Finite Latency and Discrete Ticks: Maker Withdrawal Cascades and the Circuit-Breaker Magnet Paradox</span></p>
+          <p class="paper-ko">유한 지연과 이산 틱 하에서의 반사적 오더북 상전이 — 마켓메이커 철수 연쇄와 서킷브레이커 자석 역설</p>
+          <div class="tags"><span class="field">Market microstructure</span><span class="pages">18 pp</span><span class="dot">·</span><a href="https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/16-orderbook-phase-transition/paper.pdf">PDF</a><a href="https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/16-orderbook-phase-transition/paper.md">Source</a><a href="https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/16-orderbook-phase-transition/reproduce.py">Code</a></div>
+        </div>
+      </li>
+
+      <li id="p17" class="ongoing">
+        <span class="num">17</span>
+        <div>
+          <p class="paper-title"><span class="lang-en">Precision-Budgeted Polynomial Iterations: Sensitivity Certificates and Subspace Error Floors</span><span class="badge">In progress</span></p>
+          <p class="paper-ko">정밀도 예산 아래의 다항식 반복 — bf16·fp8에서 Newton–Schulz·Muon 갱신의 오차 바닥을 계산 가능한 민감도 지표로 예측하고, 네 비트에서 틀리는 처방 세 가지를 고친다. ICLR 2028 투고를 목표로 집필 중이며 아직 공개본이 없다.</p>
+          <div class="tags"><span class="field">Algorithms</span><span class="pages">in preparation</span><span class="dot">·</span><a href="https://github.com/heok0308hth-glitch/Research_paper">Repository it will join</a></div>
+        </div>
+      </li>
+    </ol>
+  </section>
+
+  <footer>
+    <span>© 2026 Taehyeok Heo</span>
+    <span><a href="https://github.com/heok0308hth-glitch">github.com/heok0308hth-glitch</a></span>
+  </footer>
+
+</div>
+</body>
+</html>
