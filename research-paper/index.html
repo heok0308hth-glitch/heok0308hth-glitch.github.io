@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Research_paper — 17 solo-authored papers, each computed exactly</title>
+<meta name="description" content="Seventeen solo-authored research papers with typeset PDFs: exact computation at a provable size, every optimum independently re-checked, limits written down.">
+<meta name="author" content="Taehyeok Heo">
+<meta name="robots" content="index, follow">
+<meta name="keywords" content="Research_paper, Taehyeok Heo, solo-authored research papers, exact computation, reproduction certificate, graph theory, burning number, Ramsey theory, R(5,24), number theory, Collatz map, AI theory, game theory, information theory, algorithms, reproducible research">
+<link rel="canonical" href="https://heok0308hth-glitch.github.io/research-paper/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Taehyeok Heo">
+<meta property="og:title" content="Research_paper — seventeen solo-authored papers, exact computation and certificates">
+<meta property="og:description" content="An archive of 17 solo-authored papers: graph burning, Ramsey lower bounds, priced search with lies, generalized Collatz maps, AI reasoning theory, game theory, market microstructure, low-precision linear algebra. Each with a typeset PDF and its reproduction material.">
+<meta property="og:url" content="https://heok0308hth-glitch.github.io/research-paper/">
+<meta property="og:locale" content="en_US">
+<meta property="article:author" content="Taehyeok Heo">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Research_paper — 17 solo-authored papers with exact computation">
+<meta name="twitter:description" content="Graph burning, Ramsey bounds, priced search with lies, Collatz maps, AI theory, game theory — each paper computes the problem exactly, re-checks every optimum, and records what it withdrew.">
+<style>
+  :root {
+    --bg: #ffffff;
+    --fg: #15171c;
+    --muted: #5b6170;
+    --line: #e4e6eb;
+    --line-strong: #d2d6dd;
+    --accent: #1f5fa8;
+    --chip-bg: #f4f5f7;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0d0f12;
+      --fg: #e8eaef;
+      --muted: #9aa2b1;
+      --line: #23272e;
+      --line-strong: #2f343d;
+      --accent: #86aef5;
+      --chip-bg: #16191e;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 46rem; margin: 0 auto; padding: 3.5rem 1.25rem 5rem; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; text-underline-offset: 2px; }
+  a:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
+
+  .crumb { margin: 0 0 2.1rem; font-size: .82rem; }
+  .crumb a { color: var(--muted); }
+  .crumb a:hover { color: var(--accent); }
+  .crumb .sep { margin: 0 .45rem; opacity: .55; }
+
+  header.intro { padding-bottom: 2.25rem; border-bottom: 1px solid var(--line); }
+  h1 {
+    margin: 0 0 .35rem;
+    font-size: 2rem;
+    line-height: 1.2;
+    letter-spacing: -0.015em;
+    font-weight: 700;
+  }
+  .role { margin: 0 0 1.15rem; color: var(--muted); font-size: .95rem; }
+  .role .sep { margin: 0 .5rem; opacity: .55; }
+  .intro p { margin: 0 0 1rem; max-width: 42rem; }
+  .intro p:last-child { margin-bottom: 0; }
+  .lede { font-size: 1.02rem; }
+  .btnrow { margin-top: 1.5rem; display: flex; flex-wrap: wrap; gap: .5rem; }
+  .btn {
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    padding: .4rem .95rem;
+    font-size: .9rem;
+    color: var(--fg);
+    transition: border-color .15s ease, color .15s ease;
+  }
+  .btn:hover { border-color: var(--accent); color: var(--accent); text-decoration: none; }
+  .btn.primary { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+  .btn.primary:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+  section { padding-top: 2.6rem; }
+  h2 {
+    margin: 0 0 .25rem;
+    font-size: .78rem;
+    font-weight: 600;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .section-note { margin: 0 0 1.4rem; color: var(--muted); font-size: .9rem; }
+  h3 { margin: 1.75rem 0 .45rem; font-size: .98rem; font-weight: 600; letter-spacing: -0.005em; }
+  h3:first-of-type { margin-top: .6rem; }
+  section > p, section > ul, section > ol, section > dl, section > pre, section > table { max-width: 43rem; }
+  section p { margin: 0 0 1rem; }
+  ul.plain { margin: 0 0 1rem; padding-left: 1.1rem; }
+  ul.plain li { margin: .3rem 0; }
+  strong { font-weight: 600; }
+
+  pre {
+    background: var(--chip-bg);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: .85rem 1rem;
+    overflow-x: auto;
+    font-size: .82rem;
+    line-height: 1.55;
+    margin: 0 0 1.2rem;
+  }
+  code { font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace; font-size: .88em; }
+  pre code { font-size: 1em; }
+
+  table { width: 100%; border-collapse: collapse; font-size: .9rem; margin: 0 0 1.2rem; }
+  th, td { text-align: left; padding: .5rem .6rem .5rem 0; border-bottom: 1px solid var(--line); vertical-align: top; overflow-wrap: anywhere; }
+  th { font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+  td:first-child { white-space: nowrap; padding-right: 1.1rem; }
+  td code { font-size: .82rem; }
+  table.fields td:nth-child(2) { white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+  dl.facts {
+    display: grid;
+    grid-template-columns: 7.5rem 1fr;
+    gap: .4rem 1rem;
+    margin: 0 0 1.2rem;
+    font-size: .9rem;
+  }
+  dl.facts dt { color: var(--muted); }
+  dl.facts dd { margin: 0; }
+
+  ol.papers { list-style: none; margin: 0; padding: 0; max-width: 100%; }
+  ol.papers > li {
+    display: grid;
+    grid-template-columns: 2.1rem 1fr;
+    gap: 0 .85rem;
+    padding: 1.05rem 0;
+    border-bottom: 1px solid var(--line);
+    scroll-margin-top: 1rem;
+  }
+  ol.papers > li:first-child { border-top: 1px solid var(--line); }
+  .num {
+    font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+    font-size: .82rem;
+    color: var(--muted);
+    padding-top: .28rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .paper-title { margin: 0; font-size: 1rem; font-weight: 600; line-height: 1.4; letter-spacing: -0.005em; text-wrap: pretty; }
+  .paper-title a { color: var(--fg); }
+  .paper-title a:hover { color: var(--accent); }
+  .paper-desc { margin: .4rem 0 0; color: var(--muted); font-size: .93rem; line-height: 1.62; max-width: 42rem; text-wrap: pretty; }
+  .paper-desc sub, .paper-desc sup { font-size: .72em; }
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .4rem;
+    margin-top: .5rem;
+    font-size: .78rem;
+    color: var(--muted);
+  }
+  .tags .field { background: var(--chip-bg); border-radius: 4px; padding: .05rem .4rem; }
+  .tags .pages { font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace; }
+  .tags a { font-weight: 500; }
+  .tags a + a { margin-left: .3rem; }
+  .tags .dot { opacity: .5; }
+
+  footer {
+    margin-top: 3.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: .82rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: .5rem;
+  }
+  footer a { color: var(--muted); text-decoration: underline; text-underline-offset: 2px; }
+  footer a:hover { color: var(--accent); }
+
+  @media (max-width: 30rem) {
+    .wrap { padding: 2.5rem 1.1rem 4rem; }
+    h1 { font-size: 1.65rem; }
+    dl.facts { grid-template-columns: 1fr; gap: 0 0; }
+    dl.facts dt { font-size: .78rem; margin-top: .5rem; }
+    td:first-child { white-space: normal; }
+    ol.papers > li { grid-template-columns: 1.6rem 1fr; gap: 0 .6rem; }
+  }
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Person",
+      "@id": "https://heok0308hth-glitch.github.io/#person",
+      "name": "Taehyeok Heo",
+      "alternateName": "허태혁",
+      "url": "https://heok0308hth-glitch.github.io/",
+      "sameAs": ["https://github.com/heok0308hth-glitch", "https://github.com/heok0308hth-glitch/Research_paper"]
+    },
+    {
+      "@type": "CollectionPage",
+      "@id": "https://heok0308hth-glitch.github.io/research-paper/#collection",
+      "name": "Research_paper — seventeen solo-authored research papers",
+      "url": "https://heok0308hth-glitch.github.io/research-paper/",
+      "description": "An archive of seventeen solo-authored research papers with typeset PDFs and reproduction material. The shared method is to compute a problem exactly at a size where the answer is provable, re-check every optimum with an independent verifier that follows the definition, and record the claims the computation took back.",
+      "inLanguage": "en",
+      "isPartOf": { "@id": "https://heok0308hth-glitch.github.io/#person" },
+      "author": { "@id": "https://heok0308hth-glitch.github.io/#person" },
+      "about": ["Graph theory", "Ramsey theory", "Combinatorial search", "Number theory", "Game theory", "Theory of machine learning", "Algorithms"],
+      "keywords": "research papers, exact computation, reproduction certificate, graph burning, Ramsey lower bounds, Collatz maps, AI theory, game theory",
+      "mainEntity": {
+        "@type": "ItemList",
+        "name": "The seventeen papers",
+        "itemListOrder": "https://schema.org/ItemListOrderAscending",
+        "numberOfItems": 17,
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "item": { "@type": "ScholarlyArticle", "name": "Burning Graphs with Heterogeneous Thresholds: The Ignition Profile, Exact Algorithms, and the Price of Round Budgets", "about": "Graph theory", "datePublished": "2026-11-21", "url": "https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/01-heterogeneous-threshold-burning/paper.pdf", "author": { "@id": "https://heok0308hth-glitch.github.io/#person" } } },
+          { "@type": "ListItem", "position": 2, "item": { "@type": "ScholarlyArticle", "name": "Costly Questions, Lying Answers: Exact Computation and Its Limits for Priced q-ary Search with an Adversarial Lie Budget", "about": "Combinatorial search", "datePublished": "2026-11-21", "url": "https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/02-costly-questions-lying-answers/paper.pdf", "author": { "@id": "https://heok0308hth-glitch.github.io/#person" } } },
+          { "@type": "ListItem", "position": 3, "item": { "@type": "ScholarlyArticle", "name": "A new lower bound R(5,24) ≥ 565 from two-block cyclotomic graphs", "about": "Ramsey theory", "datePublished": "2026-11-13", "url": "https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/03-ramsey-R5-24/R5_24_paper.pdf", "author": { "@id": "https://heok0308hth-glitch.github.io/#person" } } },
+          { "@type": "ListItem", "position": 4, "item": { "@type": "ScholarlyArticle", "name": "Probabilistic Response Reconciliation and Minimal Human-in-the-Loop Scheduling in Asynchronous Multi-Carrier Orchestration", "about": "Distributed systems", "datePublished": "2026-11-23", "url": "https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/04-async-carrier-orchestration/paper.pdf", "author": { "@id": "https://heok0308hth-glitch.github.io/#person" } } },
+          { "@type": "ListItem", "position": 5, "item": { "@type": "ScholarlyArticle", "name": "Residue-Class Transition Matrices and Nontrivial Cycles of Generalized Collatz Maps", "about": "Number theory", "datePublished": "2026-11-23", "url": "https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/05-generalized-collatz/paper.pdf", "author": { "@id": "https://heok0308hth-glitch.github.io/#person" } } },
+          { "@type": "ListItem", "position": 6, "item": { "@type": "ScholarlyArticle", "name": "The Innovation Paradox and Social Acceptance: Bistability and the Closed Form of Its Width", "about": "Social physics", "datePublished": "2026-11-23", "url": "https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/06-innovation-paradox/paper.pdf", "author": { "@id": "https://heok0308hth-glitch.github.io/#person" } } },
+          { "@type": "ListItem", "position": 7, "item": { "@type": "ScholarlyArticle", "name": "The Ontological Relationship between Time and Space", "about": "Mathematical physics", "datePublished": "2026-11-23", "url": "https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/07-spacetime-ontology/paper.pdf", "author": { "@id": "https://heok0308hth-glitch.github.io/#person" } } },
+          { "@type": "ListItem", "position": 8, "item": { "@type": "ScholarlyArticle", "name": "The Multi-Turn Self-Correction Paradox: Wrong-Answer Lock-In under Asymmetric Verifier Noise and Optimal Stopping Rules", "about": "AI theory", "datePublished": "2026-11-23", "url": "https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/08-self-correction-paradox/paper.pdf", "author": { "@id": "https://heok0308hth-glitch.github.io/#person" } } },
+          { "@type": "ListItem", "position": 9, "item": { "@type": "ScholarlyArticle", "name": "Two-Block Cyclotomic Graphs: Algebraic Structure, Isomorphism Reduction, and the Effect of Block Selection on Ramsey Lower Bounds", "about": "Ramsey theory", "datePublished": "2026-11-23", "url": "https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/09-cyclotomic-ramsey/paper.pdf", "author": { "@id": "https://heok0308hth-glitch.github.io/#person" } } },
+          { "@type": "ListItem", "position": 10, "item": { "@type": "ScholarlyArticle", "name": "Topological Shadows of Frozen Random Networks: The Topological Dimension Cannot Replace Width", "about": "AI theory", "datePublished": "2026-11-23", "url": "https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/10-topological-shadow/paper.pdf", "author": { "@id": "https://heok0308hth-glitch.github.io/#person" } } },
+          { "@type": "ListItem", "position": 11, "item": { "@type": "ScholarlyArticle", "name": "Breaking Time-Reversal Symmetry in Reasoning: The Information Deficit and Search Gain of Reverse-Time CoT", "about": "AI theory", "datePublished": "2026-11-23", "url": "https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/11-reverse-time-cot/paper.pdf", "author": { "@id": "https://heok0308hth-glitch.github.io/#person" } } },
+          { "@type": "ListItem", "position": 12, "item": { "@type": "ScholarlyArticle", "name": "Dynamics of Self-Replicating Prompt Parasites in Multi-Agent Shared Memory and Thymic Immune Attention", "about": "AI security", "datePublished": "2026-11-23", "url": "https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/12-immune-attention/paper.pdf", "author": { "@id": "https://heok0308hth-glitch.github.io/#person" } } },
+          { "@type": "ListItem", "position": 13, "item": { "@type": "ScholarlyArticle", "name": "Incompleteness of Self-Referential Verifiers and Consensus Collapse in Multi-Agent Systems", "about": "Computability theory", "datePublished": "2026-11-23", "url": "https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/13-self-referential-verifiers/paper.pdf", "author": { "@id": "https://heok0308hth-glitch.github.io/#person" } } },
+          { "@type": "ListItem", "position": 14, "item": { "@type": "ScholarlyArticle", "name": "Non-Transitive Meta-Games: Nash Equilibrium Collapse and Braess Paradox", "about": "Game theory", "datePublished": "2026-11-23", "url": "https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/14-nontransitive-meta-braess/paper.pdf", "author": { "@id": "https://heok0308hth-glitch.github.io/#person" } } },
+          { "@type": "ListItem", "position": 15, "item": { "@type": "ScholarlyArticle", "name": "Irreversible Memory Compression in a Finite Context Window: The Spending-Unit Cliff, the Two-Factor Survival Law, and the Design Boundary", "about": "Information theory", "datePublished": "2026-11-24", "url": "https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/15-context-compression-collapse/paper.pdf", "author": { "@id": "https://heok0308hth-glitch.github.io/#person" } } },
+          { "@type": "ListItem", "position": 16, "item": { "@type": "ScholarlyArticle", "name": "Reflexive Order-Book Phase Transitions under Finite Latency and Discrete Ticks", "about": "Market microstructure", "datePublished": "2026-11-24", "url": "https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/16-orderbook-phase-transition/paper.pdf", "author": { "@id": "https://heok0308hth-glitch.github.io/#person" } } },
+          { "@type": "ListItem", "position": 17, "item": { "@type": "ScholarlyArticle", "name": "Precision-Budgeted Polynomial Iterations: Sensitivity Certificates and Subspace Error Floors", "about": "Algorithms", "datePublished": "2026-11-28", "url": "https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/17-precision-budgeted-polynomial-iterations/paper.pdf", "author": { "@id": "https://heok0308hth-glitch.github.io/#person" } } }
+        ]
+      }
+    },
+    {
+      "@type": "SoftwareSourceCode",
+      "@id": "https://heok0308hth-glitch.github.io/research-paper/#source",
+      "name": "Research_paper repository",
+      "description": "The archive itself: seventeen paper folders holding a typeset PDF, the Markdown or LaTeX source and its figures, reproduction code where it can be shipped, plus tools/build_pdf.py, which typesets the Markdown papers with ReportLab.",
+      "codeRepository": "https://github.com/heok0308hth-glitch/Research_paper",
+      "url": "https://github.com/heok0308hth-glitch/Research_paper",
+      "programmingLanguage": ["Python", "LaTeX", "Markdown"],
+      "about": { "@id": "https://heok0308hth-glitch.github.io/research-paper/#collection" },
+      "author": { "@id": "https://heok0308hth-glitch.github.io/#person" },
+      "dateCreated": "2026-11-13",
+      "dateModified": "2026-11-28",
+      "keywords": "research papers, reproducible research, Python, LaTeX, reproduction certificates",
+      "hasPart": [
+        { "@type": "SoftwareSourceCode", "name": "build_pdf.py — Markdown to A4 typesetting", "codeRepository": "https://github.com/heok0308hth-glitch/Research_paper/blob/main/tools/build_pdf.py", "programmingLanguage": "Python" },
+        { "@type": "SoftwareSourceCode", "name": "Order-book experiment engine (paper 16)", "codeRepository": "https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/16-orderbook-phase-transition/reproduce.py", "programmingLanguage": "Python" },
+        { "@type": "SoftwareSourceCode", "name": "Precision-budget experiment suite (paper 17)", "codeRepository": "https://github.com/heok0308hth-glitch/Research_paper/tree/main/papers/17-precision-budgeted-polynomial-iterations/reproduce", "programmingLanguage": "Python" },
+        { "@type": "SoftwareSourceCode", "name": "R(5,24) certificate bundle (paper 3)", "codeRepository": "https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/03-ramsey-R5-24/R5_24_certificate.zip", "programmingLanguage": ["C", "Python"] }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Taehyeok Heo", "item": "https://heok0308hth-glitch.github.io/" },
+        { "@type": "ListItem", "position": 2, "name": "Research_paper", "item": "https://heok0308hth-glitch.github.io/research-paper/" }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="wrap">
+
+  <p class="crumb"><a href="/">Taehyeok Heo</a><span class="sep">/</span>Research_paper</p>
+
+  <header class="intro">
+    <h1>Research_paper</h1>
+    <p class="role">Seventeen solo-authored papers<span class="sep">·</span>264 typeset pages<span class="sep">·</span>drafts, not peer reviewed<span class="sep">·</span>free PDFs</p>
+    <p class="lede">An archive of seventeen research papers written by one author, each taking a question small enough to <strong>answer exactly</strong>: compute the problem at a size where the optimum is provable, attach material that lets someone else re-run the check, and write down the claims the computation took back.</p>
+    <p>The subjects run from graph burning and Ramsey lower bounds through generalized Collatz maps and non-transitive games to the theory of AI systems. Every paper is a typeset PDF; most also carry their source text, their figures and, where it can be shipped, the code that produced the numbers.</p>
+    <div class="btnrow">
+      <a class="btn primary" href="https://github.com/heok0308hth-glitch/Research_paper">Repository on GitHub</a>
+      <a class="btn" href="#papers">The seventeen</a>
+      <a class="btn" href="#reproduce">Reproduce a result</a>
+      <a class="btn" href="/">Hub</a>
+    </div>
+  </header>
+
+  <section id="what">
+    <h2>What the archive is</h2>
+    <p class="section-note">One author, seventeen self-contained papers, and a statement in each of them about how far its claims reach.</p>
+
+    <dl class="facts">
+      <dt>Author</dt>
+      <dd>Taehyeok Heo — sole author on all seventeen.</dd>
+      <dt>Papers</dt>
+      <dd>17 · 264 typeset pages · first draft 2026-11-13, latest 2026-11-28.</dd>
+      <dt>Fields</dt>
+      <dd>Graph theory, Ramsey theory, combinatorial search, number theory, game theory, AI theory and security, information theory, market microstructure, algorithms.</dd>
+      <dt>Each paper</dt>
+      <dd>A typeset PDF, and usually the source text and its figure set; reproduction code for papers 3, 16 and 17.</dd>
+      <dt>Status</dt>
+      <dd>Unpublished drafts. None has been peer reviewed, and every number is claimed only inside the verification range the paper states.</dd>
+    </dl>
+
+    <p>The archive is not a set of surveys. Each paper names a specific open or half-answered question, gives a model for it, and then answers it with computation rather than with a metaphor: an exact dynamic program, an exhaustive enumeration, a branch-and-bound refutation, a simulation with recorded seeds. What the paper proves and what it merely measured are kept apart in the text.</p>
+  </section>
+
+  <section id="method">
+    <h2>The method</h2>
+    <p class="section-note">The same four moves in all seventeen papers.</p>
+
+    <h3>1. Pick a size where the answer is provable</h3>
+    <p>Instead of an asymptotic statement about all graphs, all maps or all games, the paper computes a class exhaustively at a size where nothing is left to chance — every connected graph up to eight vertices, every round assignment, every block pair of a cyclotomic family, every momentum matrix in a training loop.</p>
+
+    <h3>2. Re-check every optimum with a second implementation</h3>
+    <p>Each optimum is re-derived by an independent verifier that follows the definition directly rather than the optimiser's logic, and cross-checked by a third route where one exists: a HiGHS integer program, a SAT encoding, a dual recursion, a closed form, a reference Python pipeline. Several papers then deliberately inject known bugs into that stack to measure what the checks can and cannot catch — in paper 2, four of six injected faults were caught by all three checks, one partially, and one not at all because it behaves identically.</p>
+
+    <h3>3. Ship the certificate, not just the claim</h3>
+    <p>Paper 3 carries a certificate bundle — the graph in three formats, seven subproblems, the solver and verifier sources, the run log and a <code>check_all.sh</code> that redoes every step in about fifteen minutes on two cores. Papers 16 and 17 ship the experiment code that regenerates their tables and figures, with manifest hashes for the package and the manuscript.</p>
+
+    <h3>4. Record what the computation took back</h3>
+    <p>Every paper has a <em>Limits</em> section, and most have a <em>Withdrawn claims</em> or <em>Failures and corrections</em> section, listing the statements the author expected to hold and the numbers that contradicted them — including six refuted hypotheses in paper 13 and two refuted expectations of the author's own in paper 15.</p>
+  </section>
+
+  <section id="papers">
+    <h2>The seventeen</h2>
+    <p class="section-note">Each entry gives the question, the measurement that answers it and a direct link to the PDF. Numbered links stay stable (<code>#p9</code>), so a single paper can be cited on its own.</p>
+
+    <ol class="papers">
+      <li id="p1">
+        <span class="num">01</span>
+        <div>
+          <p class="paper-title"><a href="https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/01-heterogeneous-threshold-burning/paper.pdf">Burning Graphs with Heterogeneous Thresholds: The Ignition Profile, Exact Algorithms, and the Price of Round Budgets</a></p>
+          <p class="paper-desc">Burning where a vertex catches only after τ(v) of its neighbours are burning, and the ignition profile s<sub>k</sub>(G,τ) that puts time and ignitions on separate axes. A memoised DP over (burnt mask, rounds left) runs over all 36,336 connected-graph instances with n ≤ 8 at τ = 1, 2, 3: the mean burning number climbs 2.57 → 3.87 → 5.03, the round budget binds in 5.2% and 9.9% of cases, and on P<sub>100</sub> the best heuristic changes identity with τ.</p>
+          <div class="tags"><span class="field">Graph theory</span><span class="pages">19 pp</span><span class="dot">·</span><span>2026-11-21</span><span class="dot">·</span><a href="https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/01-heterogeneous-threshold-burning/paper.pdf">PDF</a><a href="https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/01-heterogeneous-threshold-burning/paper.md">Source</a></div>
+        </div>
+      </li>
+      <li id="p2">
+        <span class="num">02</span>
+        <div>
+          <p class="paper-title"><a href="https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/02-costly-questions-lying-answers/paper.pdf">Costly Questions, Lying Answers: Exact Computation and Its Limits for Priced q-ary Search with an Adversarial Lie Budget</a></p>
+          <p class="paper-desc">Finding one of n items when a question of arity k costs p<sub>k</sub>, the responder may lie at most e times, and the worst-case bill is to be minimised. An exact DP over the multiset of per-candidate lie counts proves the sandwich c*·log₂n ≤ C(n,0,p) ≤ c*·log₂n + p<sub>max</sub> with c* = min<sub>k</sub> p<sub>k</sub>/log₂k, then measures where it dies: at n = 20 with e = 1 the bound reads 4.32 against a certified 7.58.</p>
+          <div class="tags"><span class="field">Combinatorial search</span><span class="pages">16 pp</span><span class="dot">·</span><span>2026-11-21</span><span class="dot">·</span><a href="https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/02-costly-questions-lying-answers/paper.pdf">PDF</a><a href="https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/02-costly-questions-lying-answers/paper.md">Source</a></div>
+        </div>
+      </li>
+      <li id="p3">
+        <span class="num">03</span>
+        <div>
+          <p class="paper-title"><a href="https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/03-ramsey-R5-24/R5_24_paper.pdf">A new lower bound R(5,24) ≥ 565 from two-block cyclotomic graphs</a></p>
+          <p class="paper-desc">A 564-vertex witness with clique number 4 and independence number 23, built as an off-diagonal analogue of the Mathon–Shearer doubling from two copies of a quartic-residue Cayley graph on Z₂₈₁ plus two apex vertices. Clique number 4 is refuted by symmetry-reduced search and by a SAT encoding with no symmetry at all; independence number 23 reduces to seven maximum-clique instances of about 316 vertices, each refuted at size 22 by exact branch-and-bound. The certificate re-checks everything in about fifteen minutes.</p>
+          <div class="tags"><span class="field">Ramsey theory</span><span class="pages">4 pp</span><span class="dot">·</span><span>2026-11-13</span><span class="dot">·</span><a href="https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/03-ramsey-R5-24/R5_24_paper.pdf">PDF</a><a href="https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/03-ramsey-R5-24/R5_24_certificate.zip">Certificate (zip)</a></div>
+        </div>
+      </li>
+      <li id="p4">
+        <span class="num">04</span>
+        <div>
+          <p class="paper-title"><a href="https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/04-async-carrier-orchestration/paper.pdf">Probabilistic Response Reconciliation and Minimal Human-in-the-Loop Scheduling in Asynchronous Multi-Carrier Orchestration</a></p>
+          <p class="paper-desc">Committing to an assembled response when the client sees neither the wire encoding, the carrier's state nor the truth. Three results: a verifiability floor π(1−e) below which no single-carrier policy can certify a target risk, a threshold-collapse region where tightening the commit threshold from 0.75 to 0.995 drops success from 0.856 to 0.062, and the quadratic agreement law q₁q₂ for two independent carriers — reaching 0.927 success on 4,800 tasks.</p>
+          <div class="tags"><span class="field">Distributed systems</span><span class="pages">14 pp</span><span class="dot">·</span><span>2026-11-23</span><span class="dot">·</span><a href="https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/04-async-carrier-orchestration/paper.pdf">PDF</a><a href="https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/04-async-carrier-orchestration/paper.md">Source</a></div>
+        </div>
+      </li>
+      <li id="p5">
+        <span class="num">05</span>
+        <div>
+          <p class="paper-title"><a href="https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/05-generalized-collatz/paper.pdf">Residue-Class Transition Matrices and Nontrivial Cycles of Generalized Collatz Maps: Resonance Gaps, the Two-Bit Entropy Law, and dℤ Renormalisation</a></p>
+          <p class="paper-desc">T<sub>q,d</sub>(n) = (qn+d)/2<sup>v₂(qn+d)</sup> across the whole (q,d) plane, of which 3x+1 is one point. The residue-class transition matrix on odd classes mod 2<sup>k</sup> has mean row entropy exactly 2 − 4·2<sup>−k</sup> bits for every (q,d), which forces the drift log q − 2log 2 and the critical multiplier q = 4 spectrally; an exact DP fixes the diverging density to six digits for q ≤ 31 (δ₅ = 0.352052, δ₇ = 0.601503, δ₃₁ = 0.927562), and cycles are classified by the resonance gap Δ = 2<sup>D</sup> − q<sup>m</sup>.</p>
+          <div class="tags"><span class="field">Number theory</span><span class="pages">14 pp</span><span class="dot">·</span><span>2026-11-23</span><span class="dot">·</span><a href="https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/05-generalized-collatz/paper.pdf">PDF</a><a href="https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/05-generalized-collatz/paper.md">Source</a></div>
+        </div>
+      </li>
+      <li id="p6">
+        <span class="num">06</span>
+        <div>
+          <p class="paper-title"><a href="https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/06-innovation-paradox/paper.pdf">The Innovation Paradox and Social Acceptance: Bistability and the Closed Form of Its Width under Network Complementarity, Legitimacy Learning and Reconstructive Recall</a></p>
+          <p class="paper-desc">Why a better idea is refused at first and taken for granted later, split into rational refusal, collective bistability and reconstructive memory. With social multiplier K = κ + λ and threshold width w, both the paradox band and the hysteresis loop have width exactly K − w, the transition changes order at K/w = 1, and under reconstructive recall 84.5% of respondents end up claiming they would have adopted alone while the true share is zero.</p>
+          <div class="tags"><span class="field">Social physics</span><span class="pages">19 pp</span><span class="dot">·</span><span>2026-11-23</span><span class="dot">·</span><a href="https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/06-innovation-paradox/paper.pdf">PDF</a><a href="https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/06-innovation-paradox/paper.md">Source</a></div>
+        </div>
+      </li>
+      <li id="p7">
+        <span class="num">07</span>
+        <div>
+          <p class="paper-title"><a href="https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/07-spacetime-ontology/paper.pdf">The Ontological Relationship between Time and Space: Is Time a Representation of State Change within Space, or an Independent Dimension?</a></p>
+          <p class="paper-desc">"Time is a representation of change in space" split into three exact statements and decided by computation. Time as a synonym for rate of change is false; Page–Wootters conditioning holds exactly when spec(H<sub>S</sub>) = −spec(H<sub>C</sub>) (deviation 2.2×10⁻¹⁶) and fails once a generic interaction removes the zero-energy subspace, 200 of 200 trials; Jacobi arc-length time is geodesic to 6.3×10⁻⁸, yet only the Lorentzian signature keeps the initial-value problem well posed.</p>
+          <div class="tags"><span class="field">Mathematical physics</span><span class="pages">15 pp</span><span class="dot">·</span><span>2026-11-23</span><span class="dot">·</span><a href="https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/07-spacetime-ontology/paper.pdf">PDF</a><a href="https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/07-spacetime-ontology/paper.md">Source</a></div>
+        </div>
+      </li>
+      <li id="p8">
+        <span class="num">08</span>
+        <div>
+          <p class="paper-title"><a href="https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/08-self-correction-paradox/paper.pdf">The Multi-Turn Self-Correction Paradox: Wrong-Answer Lock-In under Asymmetric Verifier Noise and Optimal Stopping Rules</a></p>
+          <p class="paper-desc">Why asking a model to criticise and revise its own answer can be worse than not asking, as a two-state Markov chain in the verifier's false-alarm rate α, miss rate β, repair rate q and breakage rate r. Accuracy obeys p<sub>t</sub> = p* + λ<sup>t</sup>(p₀ − p*), so T ≥ 1 turns are strictly worse exactly when p₀ > p*; at a fixed 85% verifier accuracy, three-turn losses span −11.5 to −2.9 points, because the failure is selection, not generation.</p>
+          <div class="tags"><span class="field">AI theory</span><span class="pages">16 pp</span><span class="dot">·</span><span>2026-11-23</span><span class="dot">·</span><a href="https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/08-self-correction-paradox/paper.pdf">PDF</a><a href="https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/08-self-correction-paradox/paper.md">Source</a></div>
+        </div>
+      </li>
+      <li id="p9">
+        <span class="num">09</span>
+        <div>
+          <p class="paper-title"><a href="https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/09-cyclotomic-ramsey/paper.pdf">Two-Block Cyclotomic Graphs: Algebraic Structure, Isomorphism Reduction, and the Effect of Block Selection on Ramsey Lower Bounds</a></p>
+          <p class="paper-desc">The family that contains the Paley and Peisert graphs, studied as a family: a normal form turning cliques into difference sets, a duality in which the complement of one member is another, a Gaussian-period spectrum, and a multiplier group that folds the C(D,2) block pairs onto exactly D/2 isomorphism classes — a D − 1 reduction. About 38,000 instances computed exactly show the Delsarte–Hoffman bound loose by a median factor of 4.61 and clique numbers moving up to 2.67 with block choice at fixed order and density.</p>
+          <div class="tags"><span class="field">Ramsey theory</span><span class="pages">14 pp</span><span class="dot">·</span><span>2026-11-23</span><span class="dot">·</span><a href="https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/09-cyclotomic-ramsey/paper.pdf">PDF</a><a href="https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/09-cyclotomic-ramsey/paper.md">Source</a></div>
+        </div>
+      </li>
+      <li id="p10">
+        <span class="num">10</span>
+        <div>
+          <p class="paper-title"><a href="https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/10-topological-shadow/paper.pdf">Topological Shadows of Frozen Random Networks: The Topological Dimension Cannot Replace Width — the Boundary of Expressive Power Measured with Zero Weight Updates</a></p>
+          <p class="paper-desc">Can a randomly initialised network be taught without updating a single weight, by moving only k phase scalars? Phase space is cut into cells on which every output is affine in θ, so at most Σ<sub>j≤k</sub> C(Hn, j) labelings are reachable, and duplicating every hidden unit leaves the reachable set unchanged (difference 0.000). Widening from 64 to 4096 units at a fixed budget moves accuracy by at most +0.08; one scalar is an orderer, realising only n+1 or 2n+1 labelings.</p>
+          <div class="tags"><span class="field">AI theory</span><span class="pages">13 pp</span><span class="dot">·</span><span>2026-11-23</span><span class="dot">·</span><a href="https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/10-topological-shadow/paper.pdf">PDF</a><a href="https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/10-topological-shadow/paper.md">Source</a></div>
+        </div>
+      </li>
+      <li id="p11">
+        <span class="num">11</span>
+        <div>
+          <p class="paper-title"><a href="https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/11-reverse-time-cot/paper.pdf">Breaking Time-Reversal Symmetry in Reasoning: The Information Deficit and Search Gain of Reverse-Time CoT — the Exact Location of the Sample-Complexity Reversal</a></p>
+          <p class="paper-desc">Reverse-time chain of thought separated into information and computation. The chain rule gives H(Z|Y) = H(Z|X) + Δ with Δ = H(X) − H(Y) ≥ 0, so a reverse pass never carries more information; it trades Δ bits for a bounded reduction in width. The hallucination floor 2<sup>−Δ</sup> is confirmed: on a symmetric 2-to-1 folding task of depth 6, reverse accuracy stays between 0.014 and 0.019 against the bound 0.0156, and a junction at the middle layer cuts the width needed from 4096 to 64.</p>
+          <div class="tags"><span class="field">AI theory</span><span class="pages">15 pp</span><span class="dot">·</span><span>2026-11-23</span><span class="dot">·</span><a href="https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/11-reverse-time-cot/paper.pdf">PDF</a><a href="https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/11-reverse-time-cot/paper.md">Source</a></div>
+        </div>
+      </li>
+      <li id="p12">
+        <span class="num">12</span>
+        <div>
+          <p class="paper-title"><a href="https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/12-immune-attention/paper.pdf">Dynamics of Self-Replicating Prompt Parasites in Multi-Agent Shared Memory and Thymic Immune Attention: Why Self–Nonself Discrimination Cannot See Replication</a></p>
+          <p class="paper-desc">Self-replicating prompt patterns in a context pool that several agents read and write, as an epidemic with R₀ = Npv/(Wργ). Frequency priming adds a saddle-node fold, so two stable states coexist for R₀ between 0.77 and 1 and the predicted critical seed separates the outcomes exactly; a static signature filter needs 44,121 signatures for a 1% miss rate at w = 6 and collapses to the undefended level at a paraphrase rate of 0.20. Only the replication event is a complete signal.</p>
+          <div class="tags"><span class="field">AI security</span><span class="pages">14 pp</span><span class="dot">·</span><span>2026-11-23</span><span class="dot">·</span><a href="https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/12-immune-attention/paper.pdf">PDF</a><a href="https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/12-immune-attention/paper.md">Source</a></div>
+        </div>
+      </li>
+      <li id="p13">
+        <span class="num">13</span>
+        <div>
+          <p class="paper-title"><a href="https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/13-self-referential-verifiers/paper.pdf">Incompleteness of Self-Referential Verifiers and Consensus Collapse in Multi-Agent Systems</a></p>
+          <p class="paper-desc">What self-reference leaves unseen in a network of verifiers that check one another. Every verifier is unsound or incomplete on its own diagonal claim, finite patches never close the gap and cost 2<sup>n−b</sup>, a width-k audit window exposes a width-w certificate with probability κ, and a population with no independent evidence carries exactly coin-level information — so a majority sharing one window nullifies the vote exactly. Nine experiments, six refuted hypotheses recorded.</p>
+          <div class="tags"><span class="field">Computability theory</span><span class="pages">16 pp</span><span class="dot">·</span><span>2026-11-23</span><span class="dot">·</span><a href="https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/13-self-referential-verifiers/paper.pdf">PDF</a><a href="https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/13-self-referential-verifiers/paper.md">Source</a></div>
+        </div>
+      </li>
+      <li id="p14">
+        <span class="num">14</span>
+        <div>
+          <p class="paper-title"><a href="https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/14-nontransitive-meta-braess/paper.pdf">Non-Transitive Meta-Games: Nash Equilibrium Collapse and Braess Paradox — Why Strong Strategies and Shortcut Actions Move the Equilibrium while Lowering Welfare</a></p>
+          <p class="paper-desc">A metagame over plans whose payoff matrix cycles. Any matrix splits into a symmetric part S and a skew part K, and population welfare W(x) = x<sup>T</sup>Sx depends on S alone — so non-transitivity neither creates nor destroys welfare, and an injection can only move the equilibrium distribution and lower it there. The welfare identity is exact (residual 1.2×10⁻¹⁵ over 4,000 injections); across 2,252 adopted injections damping fell in 94.0% of cases, with convergence up to eleven times slower.</p>
+          <div class="tags"><span class="field">Game theory</span><span class="pages">16 pp</span><span class="dot">·</span><span>2026-11-23</span><span class="dot">·</span><a href="https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/14-nontransitive-meta-braess/paper.pdf">PDF</a><a href="https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/14-nontransitive-meta-braess/paper.md">Source</a></div>
+        </div>
+      </li>
+      <li id="p15">
+        <span class="num">15</span>
+        <div>
+          <p class="paper-title"><a href="https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/15-context-compression-collapse/paper.pdf">Irreversible Memory Compression in a Finite Context Window: The Spending-Unit Cliff, the Two-Factor Survival Law, and the Design Boundary</a></p>
+          <p class="paper-desc">What a self-summarising memory loses, computed exactly as a finite-state Markov chain per fact and written as recall<sub>t</sub> = F<sub>T</sub>(b)(1−ε)<sup>t</sup>: a per-fact budget sets the level, a per-pass slip sets the decay, and neither substitutes for the other. A four-bit per-fact cap loses 58.2% of facts that need exactly four bits where a length-matched code loses 0%; at ε = 0.02 only 0.45–1.33% of facts are still true after 200 passes. A sliding window forgets but never confabulates.</p>
+          <div class="tags"><span class="field">Information theory</span><span class="pages">16 pp</span><span class="dot">·</span><span>2026-11-24</span><span class="dot">·</span><a href="https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/15-context-compression-collapse/paper.pdf">PDF</a><a href="https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/15-context-compression-collapse/paper.md">Source</a></div>
+        </div>
+      </li>
+      <li id="p16">
+        <span class="num">16</span>
+        <div>
+          <p class="paper-title"><a href="https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/16-orderbook-phase-transition/paper.pdf">Reflexive Order-Book Phase Transitions under Finite Latency and Discrete Ticks: Maker Withdrawal Cascades and the Circuit-Breaker Magnet Paradox</a></p>
+          <p class="paper-desc">Maker inventory risk and self-referential taker demand on a book with a discrete tick Δ and a finite latency τ, with the critical reflexivity gain γ<sub>c</sub> = N/(2S₀μ₀Taσ²H) in closed form: 0.368 predicted against 0.349 measured over about 8,000 episodes. The collapse is a first-order jump, a finer tick is the more fragile one, and a circuit breaker neither creates nor destroys loss but reshapes it — 6.9% worse at L = 4 and 9.0% worse at L = 8.</p>
+          <div class="tags"><span class="field">Market microstructure</span><span class="pages">18 pp</span><span class="dot">·</span><span>2026-11-24</span><span class="dot">·</span><a href="https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/16-orderbook-phase-transition/paper.pdf">PDF</a><a href="https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/16-orderbook-phase-transition/paper.md">Source</a><a href="https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/16-orderbook-phase-transition/reproduce.py">Code</a></div>
+        </div>
+      </li>
+      <li id="p17">
+        <span class="num">17</span>
+        <div>
+          <p class="paper-title"><a href="https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/17-precision-budgeted-polynomial-iterations/paper.pdf">Precision-Budgeted Polynomial Iterations: Sensitivity Certificates and Subspace Error Floors</a></p>
+          <p class="paper-desc">What polynomial iterations to the polar factor — Newton–Schulz and the minimax steps behind Muon — cost at bf16 and fp8. A computable sensitivity indicator S<sub>pert</sub>(K), no matrix and no iteration needed, plus one calibration constant gives err ≈ E<sub>K</sub> + c·u·S<sub>pert</sub>(K) (median predicted/measured 1.10 over 90 cells), the floor is a subspace error of order u/ℓ that no step count lowers, and three shipped prescriptions fail at four bits: raise the safety factor to 1.035, stop at K = 4–5, and watch the window, not the loss.</p>
+          <div class="tags"><span class="field">Algorithms</span><span class="pages">25 pp</span><span class="dot">·</span><span>2026-11-28</span><span class="dot">·</span><a href="https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/17-precision-budgeted-polynomial-iterations/paper.pdf">PDF</a><a href="https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/17-precision-budgeted-polynomial-iterations/paper.tex">Source</a><a href="https://github.com/heok0308hth-glitch/Research_paper/tree/main/papers/17-precision-budgeted-polynomial-iterations/reproduce">Reproduce</a></div>
+        </div>
+      </li>
+    </ol>
+  </section>
+
+  <section id="fields">
+    <h2>Where the work sits</h2>
+    <p class="section-note">Fields overlap — a Ramsey paper is also an algorithmic-search paper — so this counts each paper by its main field.</p>
+    <table class="fields">
+      <thead><tr><th>Field</th><th>Papers</th><th>Which</th></tr></thead>
+      <tbody>
+        <tr><td>AI theory</td><td>3</td><td>08, 10, 11</td></tr>
+        <tr><td>Ramsey theory</td><td>2</td><td>03, 09</td></tr>
+        <tr><td>Graph theory</td><td>1</td><td>01</td></tr>
+        <tr><td>Combinatorial search</td><td>1</td><td>02</td></tr>
+        <tr><td>Distributed systems</td><td>1</td><td>04</td></tr>
+        <tr><td>Number theory</td><td>1</td><td>05</td></tr>
+        <tr><td>Social physics</td><td>1</td><td>06</td></tr>
+        <tr><td>Mathematical physics</td><td>1</td><td>07</td></tr>
+        <tr><td>AI security</td><td>1</td><td>12</td></tr>
+        <tr><td>Computability theory</td><td>1</td><td>13</td></tr>
+        <tr><td>Game theory</td><td>1</td><td>14</td></tr>
+        <tr><td>Information theory</td><td>1</td><td>15</td></tr>
+        <tr><td>Market microstructure</td><td>1</td><td>16</td></tr>
+        <tr><td>Algorithms</td><td>1</td><td>17</td></tr>
+      </tbody>
+    </table>
+    <p>Seven of the seventeen — 01, 02, 03, 05, 09, 14 and 17 — are discrete mathematics and the algorithms that decide it. The other ten take a system or a model — AI reasoning and memory, verification, markets, social adoption, the ontology of time — and ask what an exact small computation can still say about it.</p>
+  </section>
+
+  <section id="layout">
+    <h2>How the repository is laid out</h2>
+    <p class="section-note">One folder per paper, named by number and subject, so a paper's PDF, source, figures and code stay together.</p>
+<pre><code>README.md                 the whole archive in one page: problem,
+                          contribution and findings for each paper
+papers/
+  01-heterogeneous-threshold-burning/
+    paper.pdf             the typeset paper
+    paper.md              its Markdown source
+    figures/              the nine figures
+  03-ramsey-R5-24/
+    R5_24_paper.pdf
+    R5_24_certificate.zip graph, subproblems, solver, logs, check_all.sh
+  16-orderbook-phase-transition/
+    paper.pdf  paper.md  reproduce.py  mdprep.py
+  17-precision-budgeted-polynomial-iterations/
+    paper.pdf  paper.tex  paper/  reproduce/  MANIFEST.sha256
+tools/
+  build_pdf.py            Markdown → A4 PDF with ReportLab</code></pre>
+    <p>Papers 1–15 are Markdown sources with their figures; paper 17 is LaTeX, with a single self-contained <code>paper.tex</code> for compiling and an editable <code>paper/</code> tree with static checks that run without TeX. Paper 3 has no source text: the typeset paper and the certificate are the deliverable.</p>
+  </section>
+
+  <section id="reproduce">
+    <h2>Reproduce a result</h2>
+    <p class="section-note">What can be re-run, with the command and the time it takes.</p>
+
+    <h3>Paper 3 — the R(5,24) certificate</h3>
+    <p>Unzip <code>R5_24_certificate.zip</code> and run <code>sh check_all.sh</code>: the graph is rebuilt from the pure-Python construction, the clique search is re-run in C, and every step of the independence proof is re-checked. About fifteen minutes on two cores, with <code>gcc</code>, <code>python3</code> and <code>python-sat</code>.</p>
+
+    <h3>Paper 16 — the order-book experiments</h3>
+<pre><code>python3 reproduce.py all      # engine, five experiments, six figures — ~10 min
+python3 reproduce.py smoke    # the same code path with two seeds — ~2 min</code></pre>
+    <p>Regenerates <code>results/*.json</code> and <code>figures/*.png</code>. The typeset version is made by <code>mdprep.py</code> followed by <code>tools/build_pdf.py</code>.</p>
+
+    <h3>Paper 17 — the precision-budget suite</h3>
+<pre><code>cd reproduce &amp;&amp; ./run_all.sh              # 43 scripts, table order — ~70 min on one core
+sha256sum -c MANIFEST.sha256             # the package
+sha256sum -c MANIFEST-paper.sha256       # the manuscript source</code></pre>
+    <p>The manifest checks make the comparison against the published numbers a single command; the pilot runs make up more than half of the seventy minutes.</p>
+
+    <h3>Papers 1, 2 and 4 — typeset again from source</h3>
+<pre><code>python3 ../../tools/build_pdf.py paper.md paper.pdf "&lt;footer title&gt;"</code></pre>
+    <p>Needs <code>reportlab</code> and the matplotlib default fonts; Korean text uses ReportLab's built-in CID fonts. The result matches the distributed PDF in page count and content.</p>
+
+    <p>The experiment code for papers 1 and 2 is not in the repository — the file list is in each paper's appendix B — and the eleven papers 5–15 were typeset by pipelines written for each paper, which are not included, so their sources and PDFs are kept exactly as distributed. Paper 3's certificate and papers 16 and 17 are the parts that were built to be re-run, and the README says so rather than implying otherwise.</p>
+  </section>
+
+  <section id="honesty">
+    <h2>Status and honest limits</h2>
+    <ul class="plain">
+      <li>All seventeen are <strong>drafts or unpublished manuscripts</strong>. None has been peer reviewed, and none is submitted as settled literature.</li>
+      <li>Claims hold only inside the verification range each paper states. Where a number comes from simulation, the seed count and episode count are given; where it comes from a proof, the proof's assumptions are listed in the same section.</li>
+      <li>The improvement in paper 3 is +12 over a bound <em>derived from an inequality</em>, not over a searched record; if R(3,23) ≥ 142 is already known somewhere, the inequality alone yields 565 and the bound is not new. The paper says this in its section 6.</li>
+      <li>Papers 2 and 15 keep their refuted hypotheses: a natural cost-weighted sphere bound that is false at n = 12, e = 2, and two of the author's own expectations about bistability and power-law collapse. Paper 13 records six refuted hypotheses out of nine experiments.</li>
+      <li>Small exact computation does not prove an asymptotic claim, and none of these papers claims that it does. The limits sections say what the computed range covers and what it leaves open.</li>
+    </ul>
+  </section>
+
+  <section id="related">
+    <h2>Elsewhere</h2>
+    <ul class="plain">
+      <li><a href="/">The hub</a> — the same seventeen papers listed with a longer account of each, plus the other projects.</li>
+      <li><a href="https://github.com/heok0308hth-glitch/Research_paper">github.com/heok0308hth-glitch/Research_paper</a> — the archive, its README and the full per-paper detail.</li>
+      <li><a href="/hjtk/">HJTK</a> — an Android assistant that runs several AI models as one team, written in Kotlin.</li>
+      <li><a href="/korean-voice/">KoreanVoice</a> — on-device Korean text-to-speech and voice cloning for Android.</li>
+    </ul>
+  </section>
+
+  <footer>
+    <span>© 2026 Taehyeok Heo · drafts, not peer reviewed</span>
+    <span><a href="/">Hub</a> · <a href="https://github.com/heok0308hth-glitch/Research_paper">GitHub</a></span>
+  </footer>
+
+</div>
+</body>
+</html>

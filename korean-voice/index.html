@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KoreanVoice — on-device Korean text-to-speech and voice cloning</title>
+<meta name="description" content="An Android app that learns a voice from audio or video and reads up to 100,000 characters with emotion to MP3 on the phone. ONNX Runtime, no cloud, no account.">
+<meta name="author" content="Taehyeok Heo">
+<meta name="robots" content="index, follow">
+<meta name="keywords" content="KoreanVoice, Korean TTS, Korean text-to-speech, voice cloning, on-device TTS, ONNX Runtime, Android voice cloning, Chatterbox Multilingual, offline TTS, Jetpack Compose, Kotlin, Korean speech synthesis, 목소리 복제, 한국어 음성 합성">
+<link rel="canonical" href="https://heok0308hth-glitch.github.io/korean-voice/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Taehyeok Heo">
+<meta property="og:title" content="KoreanVoice — Korean text-to-speech and voice cloning that never leaves the phone">
+<meta property="og:description" content="Learn a voice from one audio or video file, then read up to 100,000 characters with emotion to MP3 on the phone. A 4-bit T3 language model on ONNX Runtime, a formant-preserving PSOLA stage, and no cloud, no account, no per-character bill.">
+<meta property="og:url" content="https://heok0308hth-glitch.github.io/korean-voice/">
+<meta property="og:locale" content="en_US">
+<meta property="article:author" content="Taehyeok Heo">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="KoreanVoice — on-device Korean TTS and voice cloning">
+<meta name="twitter:description" content="A voice learned from one file, a 100,000-character script read with emotion, MP3 on the phone — ONNX Runtime, 4-bit model, no cloud and no account.">
+<style>
+  :root {
+    --bg: #ffffff;
+    --fg: #15171c;
+    --muted: #5b6170;
+    --line: #e4e6eb;
+    --line-strong: #d2d6dd;
+    --accent: #1f5fa8;
+    --chip-bg: #f4f5f7;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0d0f12;
+      --fg: #e8eaef;
+      --muted: #9aa2b1;
+      --line: #23272e;
+      --line-strong: #2f343d;
+      --accent: #86aef5;
+      --chip-bg: #16191e;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 46rem; margin: 0 auto; padding: 3.5rem 1.25rem 5rem; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; text-underline-offset: 2px; }
+  a:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
+
+  .crumb { margin: 0 0 2.1rem; font-size: .82rem; }
+  .crumb a { color: var(--muted); }
+  .crumb a:hover { color: var(--accent); }
+  .crumb .sep { margin: 0 .45rem; opacity: .55; }
+
+  header.intro { padding-bottom: 2.25rem; border-bottom: 1px solid var(--line); }
+  h1 {
+    margin: 0 0 .35rem;
+    font-size: 2rem;
+    line-height: 1.2;
+    letter-spacing: -0.015em;
+    font-weight: 700;
+  }
+  h1 .ko { font-weight: 500; font-size: 1.15rem; color: var(--muted); margin-left: .5rem; letter-spacing: 0; }
+  .role { margin: 0 0 1.15rem; color: var(--muted); font-size: .95rem; }
+  .role .sep { margin: 0 .5rem; opacity: .55; }
+  .intro p { margin: 0 0 1rem; max-width: 42rem; }
+  .intro p:last-child { margin-bottom: 0; }
+  .lede { font-size: 1.02rem; }
+  .btnrow { margin-top: 1.5rem; display: flex; flex-wrap: wrap; gap: .5rem; }
+  .btn {
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    padding: .4rem .95rem;
+    font-size: .9rem;
+    color: var(--fg);
+    transition: border-color .15s ease, color .15s ease;
+  }
+  .btn:hover { border-color: var(--accent); color: var(--accent); text-decoration: none; }
+  .btn.primary { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+  .btn.primary:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+  section { padding-top: 2.6rem; }
+  h2 {
+    margin: 0 0 .25rem;
+    font-size: .78rem;
+    font-weight: 600;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .section-note { margin: 0 0 1.4rem; color: var(--muted); font-size: .9rem; }
+  h3 { margin: 1.75rem 0 .45rem; font-size: .98rem; font-weight: 600; letter-spacing: -0.005em; }
+  h3:first-of-type { margin-top: .6rem; }
+  section > p, section > ul, section > ol, section > dl, section > pre, section > table { max-width: 43rem; }
+  section p { margin: 0 0 1rem; }
+  ul.plain { margin: 0 0 1rem; padding-left: 1.1rem; }
+  ul.plain li { margin: .3rem 0; }
+  strong { font-weight: 600; }
+
+  pre {
+    background: var(--chip-bg);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: .85rem 1rem;
+    overflow-x: auto;
+    font-size: .82rem;
+    line-height: 1.55;
+    margin: 0 0 1.2rem;
+  }
+  code { font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace; font-size: .88em; }
+  pre code { font-size: 1em; }
+
+  table { width: 100%; border-collapse: collapse; font-size: .9rem; margin: 0 0 1.2rem; }
+  th, td { text-align: left; padding: .5rem .6rem .5rem 0; border-bottom: 1px solid var(--line); vertical-align: top; overflow-wrap: anywhere; }
+  th { font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+  td:first-child { padding-right: 1.1rem; }
+  td code { font-size: .82rem; }
+  table.features td:first-child { white-space: nowrap; width: 11rem; }
+  table.check td:last-child { font-variant-numeric: tabular-nums; }
+
+  dl.facts {
+    display: grid;
+    grid-template-columns: 7.5rem 1fr;
+    gap: .4rem 1rem;
+    margin: 0 0 1.2rem;
+    font-size: .9rem;
+  }
+  dl.facts dt { color: var(--muted); }
+  dl.facts dd { margin: 0; }
+
+  footer {
+    margin-top: 3.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: .82rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: .5rem;
+  }
+  footer a { color: var(--muted); text-decoration: underline; text-underline-offset: 2px; }
+  footer a:hover { color: var(--accent); }
+
+  @media (max-width: 30rem) {
+    .wrap { padding: 2.5rem 1.1rem 4rem; }
+    h1 { font-size: 1.65rem; }
+    h1 .ko { display: block; margin: .25rem 0 0; font-size: 1rem; }
+    dl.facts { grid-template-columns: 1fr; gap: 0 0; }
+    dl.facts dt { font-size: .78rem; margin-top: .5rem; }
+    table.features td:first-child { white-space: normal; width: auto; }
+  }
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Person",
+      "@id": "https://heok0308hth-glitch.github.io/#person",
+      "name": "Taehyeok Heo",
+      "alternateName": "허태혁",
+      "url": "https://heok0308hth-glitch.github.io/",
+      "sameAs": ["https://github.com/heok0308hth-glitch", "https://github.com/heok0308hth-glitch/Korean_voice"]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://heok0308hth-glitch.github.io/korean-voice/#app",
+      "name": "KoreanVoice",
+      "alternateName": "KoreanVoice — 온디바이스 한국어 감정 음성 합성·목소리 복제 앱",
+      "url": "https://heok0308hth-glitch.github.io/korean-voice/",
+      "description": "KoreanVoice is an Android app for fully on-device Korean expressive text-to-speech and voice cloning. It learns a voice from audio or video files and reads scripts of up to 100,000 characters with emotion, saving MP3 at 64–192 kbps. The ~0.5B-parameter Chatterbox Multilingual model runs as ONNX on the phone's CPU with a 4-bit T3 language model; after a one-time model download nothing is sent anywhere — no cloud inference, no paid API, no account.",
+      "applicationCategory": "MultimediaApplication",
+      "applicationSubCategory": "Text-to-speech and voice cloning",
+      "operatingSystem": "Android 8.0 (API 26) or later, 64-bit ARM",
+      "softwareVersion": "2.1.4",
+      "fileSize": "16MB",
+      "downloadUrl": "https://github.com/heok0308hth-glitch/Korean_voice/raw/main/release/KoreanVoice-lite.apk",
+      "installUrl": "https://github.com/heok0308hth-glitch/Korean_voice#readme",
+      "softwareHelp": "https://github.com/heok0308hth-glitch/Korean_voice#readme",
+      "softwareRequirements": "Android 8.0+, 64-bit ARM, 6 GB RAM recommended; about 1.2 GB of model files downloaded on first run",
+      "isAccessibleForFree": true,
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "KRW" },
+      "inLanguage": ["ko", "en"],
+      "programmingLanguage": "Kotlin",
+      "author": { "@id": "https://heok0308hth-glitch.github.io/#person" },
+      "keywords": "Korean TTS, Korean text-to-speech, voice cloning, on-device, ONNX Runtime, Chatterbox Multilingual, Android, offline speech synthesis, 목소리 복제",
+      "featureList": [
+        "Voice learning from audio or video files, Google Drive files or a direct recording, with speech-segment detection and a speaker filter",
+        "Additional training on an existing voice, and an automatic mode that searches 99 criteria over 5 generations judged by an independent ECAPA model on held-out sentences",
+        "Ten emotions with intensity, per-sentence automatic emotion, and inline tags such as [기쁨:강], [속도:1.2], [높이:-2], [쉼:1.5], [말끝:올림], [울림:성당] and {NASA|나사}",
+        "Eight reverbs, eight states including telephone and whisper, background music with ducking, broadcast mastering and a pronunciation dictionary",
+        "Scripts of up to 100,000 characters generated in the background and saved as 64–192 kbps MP3, resuming from the last finished sentence",
+        "No cloud, no account and no analytics: the model runs on the device CPU and after the first download the app works in airplane mode"
+      ],
+      "sameAs": ["https://github.com/heok0308hth-glitch/Korean_voice"]
+    },
+    {
+      "@type": "SoftwareSourceCode",
+      "@id": "https://heok0308hth-glitch.github.io/korean-voice/#source",
+      "name": "KoreanVoice source and model pack",
+      "description": "The KoreanVoice repository: the app README with the full engineering and verification record, the release APK, and a modelpack branch that hosts the thirteen exported ONNX models in pieces of 40 MB or less together with the export tools.",
+      "codeRepository": "https://github.com/heok0308hth-glitch/Korean_voice",
+      "url": "https://github.com/heok0308hth-glitch/Korean_voice",
+      "programmingLanguage": ["Kotlin", "Python"],
+      "runtimePlatform": "Android",
+      "targetProduct": { "@id": "https://heok0308hth-glitch.github.io/korean-voice/#app" },
+      "author": { "@id": "https://heok0308hth-glitch.github.io/#person" },
+      "dateModified": "2026-11-24",
+      "keywords": "Kotlin, Jetpack Compose, ONNX Runtime, TTS, voice cloning, PyTorch to ONNX export, MediaCodec, PSOLA",
+      "hasPart": [
+        { "@type": "SoftwareSourceCode", "name": "Release APK (KoreanVoice-lite.apk, 16 MB)", "codeRepository": "https://github.com/heok0308hth-glitch/Korean_voice/blob/main/release/KoreanVoice-lite.apk" },
+        { "@type": "SoftwareSourceCode", "name": "Model pack (branch: modelpack)", "codeRepository": "https://github.com/heok0308hth-glitch/Korean_voice/tree/modelpack" },
+        { "@type": "SoftwareSourceCode", "name": "Model export and verification tools", "codeRepository": "https://github.com/heok0308hth-glitch/Korean_voice/tree/modelpack/tools", "programmingLanguage": "Python" }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Taehyeok Heo", "item": "https://heok0308hth-glitch.github.io/" },
+        { "@type": "ListItem", "position": 2, "name": "KoreanVoice", "item": "https://heok0308hth-glitch.github.io/korean-voice/" }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="wrap">
+
+  <p class="crumb"><a href="/">Taehyeok Heo</a><span class="sep">/</span>KoreanVoice</p>
+
+  <header class="intro">
+    <h1>KoreanVoice <span class="ko">한국어 음성 합성·목소리 복제</span></h1>
+    <p class="role">On-device Korean TTS<span class="sep">·</span>Kotlin &amp; Jetpack Compose<span class="sep">·</span>ONNX Runtime<span class="sep">·</span>v2.1.4<span class="sep">·</span>free</p>
+    <p class="lede">An Android app that learns a voice from <strong>one audio or video file</strong>, then reads scripts of up to <strong>100,000 characters</strong> with emotion and saves them as MP3 — all on the phone's own CPU.</p>
+    <p>After the one-time model download there is no cloud, no paid API and no account. The ~0.5B-parameter Chatterbox Multilingual model was exported to ONNX, compressed to four bits and given a Kotlin implementation of the sampling loop, classifier-free guidance, the KV cache and an alignment monitor, so the voice a user teaches it never has to leave the device.</p>
+    <div class="btnrow">
+      <a class="btn primary" href="https://github.com/heok0308hth-glitch/Korean_voice/raw/main/release/KoreanVoice-lite.apk">Download APK 2.1.4 (16 MB)</a>
+      <a class="btn" href="https://github.com/heok0308hth-glitch/Korean_voice">Repository</a>
+      <a class="btn" href="https://github.com/heok0308hth-glitch/Korean_voice/tree/modelpack">Model pack</a>
+      <a class="btn" href="#verification">Measured results</a>
+    </div>
+  </header>
+
+  <section id="why">
+    <h2>Why it exists</h2>
+    <p class="section-note">Voice synthesis is mostly a cloud API, and that decides three things for you.</p>
+    <dl class="facts">
+      <dt>Problem</dt>
+      <dd>Cloud TTS bills by the character, needs a connection, and asks you to upload a recording of your own voice to someone else's server.</dd>
+      <dt>Approach</dt>
+      <dd>Take a research speech model, make it small enough for a phone CPU, and rebuild everything else — voice learning, emotion, long-form generation, MP3 — in Kotlin on the device.</dd>
+      <dt>Result</dt>
+      <dd>A 16 MB app whose 1.2 GB of models arrive once, after which a 100,000-character script can be synthesised in airplane mode, and the voice always made on the phone.</dd>
+    </dl>
+  </section>
+
+  <section id="features">
+    <h2>What it does</h2>
+    <p class="section-note">The app is a small studio: it teaches a voice, then directs it.</p>
+    <table class="features">
+      <thead><tr><th>Feature</th><th>How it works</th></tr></thead>
+      <tbody>
+        <tr><td>Voice learning</td><td>Audio files (mp3, m4a, wav, flac), <strong>video</strong> (mp4, mkv, webm), Google Drive files or a direct recording. From video it extracts the sound, finds the speaking segments, and filters out other speakers and noise.</td></tr>
+        <tr><td>Additional training</td><td>Keep adding material to a voice that already exists, so it moves closer to the original speaker instead of being rebuilt from scratch.</td></tr>
+        <tr><td>Automatic mode</td><td>Tries 99 criteria — pitch, manner, sentence endings, resonance, background — over five generations, judging every candidate with an <em>independent</em> ECAPA model on sentences it never trained on, and keeps the best generation for you to listen to.</td></tr>
+        <tr><td>Emotion</td><td>Ten emotions with intensity, plus per-sentence automatic emotion: dialogue is pushed harder, narration held back, and the reference clip is chosen to match the emotion.</td></tr>
+        <tr><td>Inline tags</td><td><code>[기쁨:강]</code> <code>[속도:1.2]</code> <code>[높이:-2]</code> <code>[쉼:1.5]</code> <code>[말끝:올림]</code> <code>[울림:성당]</code> <code>[전화]</code> <code>{NASA|나사}</code> — set per passage inside the script rather than for the whole job.</td></tr>
+        <tr><td>Effects</td><td>Eight reverbs, eight states (telephone, radio, whisper, underwater…), background music that ducks itself under speech, broadcast mastering, and a pronunciation dictionary.</td></tr>
+        <tr><td>Script editor</td><td>A row of tag buttons that sits directly on top of the keyboard, wrap-the-selection, undo, and preview of a selection or a paragraph.</td></tr>
+        <tr><td>Long form</td><td>Up to <strong>100,000 characters</strong> generated in the background as 64–192 kbps MP3; if it stops, it resumes from the first unfinished sentence.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="architecture">
+    <h2>Architecture</h2>
+    <p class="section-note">One ONNX Runtime, four models, and a Kotlin generation loop that can be compared with the Python reference number by number.</p>
+
+<pre><code>input        audio / video / recording          script + tags
+             │                                  │
+learning     MediaCodec decode → speech-segment detection
+             → speaker filter (CAM++, VoiceEncoder)
+             → voice bank (per-segment speaker condition)
+             → automatic mode: 99 criteria × 5 generations, ECAPA judge
+             │                                  │
+synthesis    Korean normalisation → tag parser → automatic emotion
+             → T3 language model (4-bit, CFG, KV cache)
+             → S3Gen decoder (tokens → 24 kHz waveform)
+             → TD-PSOLA endings, reverb, states, mastering
+             → MP3 encoder (64–192 kbps)</code></pre>
+
+    <h3>Inference</h3>
+    <p>ONNX Runtime for Android on the CPU. The T3 language model is compressed to four bits with MatMulNBits; classifier-free guidance, the KV cache and the alignment monitor are Kotlin code, not part of the exported graph. The decoder's noise is pinned so the same input produces the same sound, which is what makes a numeric comparison against the Python reference possible at all.</p>
+
+    <h3>Model delivery</h3>
+    <p>The APK carries only 16 MB. The models — about 1.2 GB, with a high-quality decoder as an option — are fetched on first launch from the repository's <code>modelpack</code> branch in pieces of 40 MB or less, each verified by SHA-256, resumed piece by piece if the connection drops, and served in the order GitHub, jsDelivr CDN, GitHub mirror.</p>
+
+    <h3>App</h3>
+    <p>Kotlin and Jetpack Compose, with a foreground service so a long generation or a training run continues while the screen is off and reports progress in the notification. On Android 15 and later that service declares the <code>mediaProcessing</code> type; on Android 10–14 it declares <code>dataSync</code>.</p>
+  </section>
+
+  <section id="engineering">
+    <h2>Engineering highlights</h2>
+    <p class="section-note">Each of these came from a failure someone reported, not from a plan.</p>
+
+    <h3>Memory during voice learning: 1.9 GB → 0.8 GB</h3>
+    <p>Users reported the app closing when training started. Measuring stage by stage showed two causes: the synthesis model (about 1 GB, not needed for training) was being loaded up front, and ONNX Runtime was converting the fp16 tokenizer's weights to fp32, turning 250 MB into 600 MB. Models are now loaded only when used, the tokenizer loads with graph optimisation off (with identical output tokens verified), and a use counter stops a model from being freed while another thread is reading it.</p>
+
+    <h3>An Android 15 foreground-service crash, found in bytecode</h3>
+    <p>The app's own crash reporter caught the error, and reading the bytecode showed why: androidx <code>ServiceCompat</code> masks the new <code>mediaProcessing</code> type (<code>0x2000</code>) with an API 34 mask and sends the service as having no type. The app now starts the service without going through the library, and handles Android 15's six-hour daily limit through <code>onTimeout</code>.</p>
+
+    <h3>Pitch and endings that keep the speaker: TD-PSOLA</h3>
+    <p>Pitch shift and sentence-ending changes moved from plain resampling to formant-preserving TD-PSOLA: at ±2 semitones, speaker similarity used to fall to 0.6 and now stays above 0.9. WSOLA time-stretching, a polyphase resampler and a failure-tolerant YIN pitch tracker are implemented directly.</p>
+
+    <h3>An automatic mode that cannot fool itself</h3>
+    <p>The first version of automatic learning raised the metric it was optimising and made the voice worse. It now uses an independent judge (ECAPA) that plays no part in synthesis, validates on sentences excluded from training, and compares candidates on the same random seed.</p>
+
+    <h3>Rebuilding the release from the APK alone (v2.1.4)</h3>
+    <p>The repository holding the source and the models was deleted, so a new install could no longer fetch the model pack. What remained was one released APK. It was decompiled to recover the contract between app and models — input and output names and shapes of each ONNX model, the binary layout of the embedding tables, the attention heads the alignment monitor expects, and the way model addresses are read (a base address plus piece names, separated by <code>|</code>). Thirteen ONNX models were re-exported from the original Hugging Face weights to that contract and compared numerically against PyTorch, the APK's own engine classes were run on a desktop JVM (via dex2jar) through learning, automatic mode, tagged script and MP3, the model address in smali was patched, and the app was re-signed with a new key. The export scripts are in <a href="https://github.com/heok0308hth-glitch/Korean_voice/tree/modelpack/tools"><code>modelpack</code> tools</a>.</p>
+  </section>
+
+  <section id="verification">
+    <h2>Measured results</h2>
+    <p class="section-note">Every figure below was measured by the author on a desktop JVM with ONNX Runtime 1.31. Device testing happened through user reports on a Galaxy phone running Android 16.</p>
+
+    <h3>Model pack v2.1.4 against the PyTorch originals</h3>
+    <table class="check">
+      <thead><tr><th>Check</th><th>Result</th></tr></thead>
+      <tbody>
+        <tr><td>Text tokenizer</td><td>SHA-256 identical to the original file</td></tr>
+        <tr><td>Speech tokens (S3 tokenizer)</td><td>186 / 186 identical, including after fp16 storage</td></tr>
+        <tr><td>x-vector (CAM++)</td><td>cosine 1.0000 (0.999999 after fp16 storage)</td></tr>
+        <tr><td>Speaker embedding (VoiceEncoder mel + LSTM)</td><td>relative error 3.5e-7 / exact</td></tr>
+        <tr><td>S3Gen mel spectrogram</td><td>max error 2e-4 in log units</td></tr>
+        <tr><td>T3 language model (KV-cache wrapper)</td><td>max logit error 7.6e-6, first step and cached steps alike</td></tr>
+        <tr><td>ECAPA judge</td><td>cosine 0.9999999</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Synthesis quality</h3>
+    <table class="check">
+      <thead><tr><th>Measure</th><th>Result</th></tr></thead>
+      <tbody>
+        <tr><td>Character error rate, fast decoder (Whisper large-v3-turbo)</td><td><strong>1.1%</strong> — five speakers × four sentences; most errors are writing "three o'clock" as "3시"</td></tr>
+        <tr><td>Character error rate, high-quality decoder</td><td>0.9% — four sentences</td></tr>
+        <tr><td>Whole app flow: three files → tagged five-passage script → MP3</td><td>CER 0%, with a reading override like <code>{NASA|나사}</code> honoured</td></tr>
+        <tr><td>Speaker similarity (ECAPA, against the original recording)</td><td>fast decoder <strong>0.722</strong> against 0.755 for the PyTorch original; high-quality decoder 0.755 against 0.787</td></tr>
+        <tr><td>Automatic mode, one generation, six candidates</td><td>worked; held-out score 0.706 → 0.711, below the adoption threshold, so the original settings were kept</td></tr>
+        <tr><td>Automatic mode v2.1, five generations</td><td>0.796 → <strong>0.803</strong> speaker similarity: small, but reproduced on held-out sentences</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Resources</h3>
+    <table class="check">
+      <thead><tr><th>Item</th><th>Result</th></tr></thead>
+      <tbody>
+        <tr><td>APK size</td><td>16 MB, with models downloaded on first run</td></tr>
+        <tr><td>Peak memory, voice learning</td><td>1.9 GB → <strong>0.8 GB</strong></td></tr>
+        <tr><td>Peak memory, long generation</td><td>about 1.6–1.9 GB</td></tr>
+        <tr><td>Recommended device</td><td>Android 8.0+, 64-bit ARM, 6 GB RAM</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="install">
+    <h2>Install</h2>
+    <dl class="facts">
+      <dt>APK</dt>
+      <dd><a href="https://github.com/heok0308hth-glitch/Korean_voice/raw/main/release/KoreanVoice-lite.apk">KoreanVoice-lite.apk</a> · 2.1.4 · 16 MB</dd>
+      <dt>Requires</dt>
+      <dd>Android 8.0 or later · 64-bit ARM · 6 GB RAM recommended</dd>
+      <dt>First run</dt>
+      <dd>Downloads about 1.2 GB of models once (the high-quality decoder is optional). Wi-Fi is recommended; afterwards the app works in airplane mode.</dd>
+      <dt>Sideload</dt>
+      <dd>It is not in a store, so "install unknown apps" has to be allowed once.</dd>
+      <dt>Upgrading</dt>
+      <dd>2.1.4 was re-signed, so a 2.1.3-or-earlier install cannot be updated over the top — uninstall it first, which also deletes trained voices. An existing install that already has its models keeps working.</dd>
+      <dt>Permissions</dt>
+      <dd>Internet and network state (model download), microphone (recording a voice), foreground service (generation with the screen off), notifications and wake lock (progress, keep the CPU awake).</dd>
+      <dt>Privacy</dt>
+      <dd>No ads, no analytics, no third-party crash SDK. Crash information stays on the device and leaves only when the user copies it out.</dd>
+    </dl>
+    <p>The repository ships the release APK and the README; the <code>modelpack</code> branch holds the models and the export tools. There is no GitHub release page — the APK in <code>release/</code> is the distribution.</p>
+  </section>
+
+  <section id="limits">
+    <h2>Honest limits</h2>
+    <ul class="plain">
+      <li>It runs on a phone CPU, so it is slow: a long script can take hours, which is why generation is a background job.</li>
+      <li>Non-verbal sounds such as <code>[웃음]</code> and <code>[한숨]</code> are experimental.</li>
+      <li>Automatic mode's gains are small (0.796 → 0.803), and the 99-criteria score rises on training sentences without generalising to new ones — so it is weighted down in the decision. Results depend most on how much material there is and how clean the recording is.</li>
+      <li>Development testing was on a PC and an emulator; real-device testing came from user reports on a Samsung Galaxy running Android 16.</li>
+      <li>The v2.1.4 model pack was verified by running the APK's own engine code on a desktop JVM. Installing the re-signed APK on a physical phone has not been tested yet.</li>
+      <li>The repository carries no top-level licence file; the models and libraries it builds on keep their own licences, listed below.</li>
+    </ul>
+  </section>
+
+  <section id="responsible">
+    <h2>Responsible use</h2>
+    <p>Voice cloning can be abused. Use it only with your own voice or with the voice owner's consent: the app asks for that consent before it learns a voice, and writes "AI-generated voice" into the tags of every MP3 it produces. Do not use it to impersonate someone or to deceive.</p>
+  </section>
+
+  <section id="credits">
+    <h2>Built on</h2>
+    <ul class="plain">
+      <li><a href="https://github.com/resemble-ai/chatterbox">Chatterbox Multilingual</a> — the speech model (Resemble AI, MIT).</li>
+      <li><a href="https://github.com/modelscope/3D-Speaker">CAM++ / 3D-Speaker</a> (Apache-2.0) and <a href="https://huggingface.co/speechbrain/spkrec-ecapa-voxceleb">SpeechBrain ECAPA-TDNN</a> (Apache-2.0) — speaker encoders and the automatic-mode judge.</li>
+      <li><a href="https://github.com/FunAudioLLM/CosyVoice">CosyVoice</a> — speech tokenizer and decoder family (Apache-2.0).</li>
+      <li><a href="https://github.com/Kyubyong/g2pK">g2pK</a> and <a href="https://github.com/harmlessman/g2pkk">g2pkk</a> — Korean processing references.</li>
+      <li><a href="https://github.com/Sciss/jump3r">jump3r</a> — LAME-based MP3 encoding (LGPL-2.1).</li>
+      <li>ONNX Runtime (MIT), AndroidX and Jetpack Compose (Apache-2.0).</li>
+    </ul>
+    <p>Full notices are in the app's Info screen and in <code>assets/THIRD_PARTY_NOTICES.txt</code> inside the APK.</p>
+  </section>
+
+  <section id="related">
+    <h2>Elsewhere</h2>
+    <ul class="plain">
+      <li><a href="/">The hub</a> — every project and the seventeen research papers.</li>
+      <li><a href="https://github.com/heok0308hth-glitch/Korean_voice">github.com/heok0308hth-glitch/Korean_voice</a> — the full README in Korean and English.</li>
+      <li><a href="/hjtk/">HJTK</a> — an Android assistant that runs several AI models as one team and can speak in a registered voice.</li>
+      <li><a href="/research-paper/">Research_paper</a> — seventeen solo-authored papers with typeset PDFs.</li>
+    </ul>
+  </section>
+
+  <footer>
+    <span>© 2026 Taehyeok Heo</span>
+    <span><a href="/">Hub</a> · <a href="https://github.com/heok0308hth-glitch/Korean_voice">GitHub</a></span>
+  </footer>
+
+</div>
+</body>
+</html>
