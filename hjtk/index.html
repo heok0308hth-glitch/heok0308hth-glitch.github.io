@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HJTK — Android AI assistant that conducts Claude, ChatGPT, Gemini, Grok and DeepSeek as one team</title>
+<meta name="description" content="HJTK is an Android AI assistant with no AI model inside: it signs into Claude, ChatGPT, Gemini, Grok and DeepSeek and runs them as one team — sprints, rival review, an APK.">
+<meta name="author" content="Taehyeok Heo">
+<meta name="robots" content="index, follow">
+<meta name="keywords" content="HJTK, Android AI assistant, multi-agent orchestration, Claude, ChatGPT, Gemini, Grok, DeepSeek, Kotlin, Jetpack Compose, AI team, company mode, on-device APK, Ensemble SDK">
+<link rel="canonical" href="https://heok0308hth-glitch.github.io/hjtk/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Taehyeok Heo">
+<meta property="og:title" content="HJTK — an Android assistant that runs five AI models as one company">
+<meta property="og:description" content="No model inside. HJTK signs into Claude, ChatGPT, Gemini, Grok and DeepSeek, then conducts them through sprints, rival-vendor review and final QA — and packages what they build into a signed APK on the phone.">
+<meta property="og:url" content="https://heok0308hth-glitch.github.io/hjtk/">
+<meta property="og:image" content="https://heok0308hth-glitch.github.io/hjtk/social.png">
+<meta property="og:image:alt" content="HJTK — five AI models working as one team on an Android phone">
+<meta property="og:locale" content="en_US">
+<meta property="article:author" content="Taehyeok Heo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="HJTK — Android AI assistant with five models as one team">
+<meta name="twitter:description" content="Signs into Claude, ChatGPT, Gemini, Grok and DeepSeek with no API key, runs 30-minute to 3-hour projects, and builds a signed APK on the phone.">
+<meta name="twitter:image" content="https://heok0308hth-glitch.github.io/hjtk/social.png">
+<style>
+  :root {
+    --bg: #ffffff;
+    --fg: #15171c;
+    --muted: #5b6170;
+    --line: #e4e6eb;
+    --line-strong: #d2d6dd;
+    --accent: #1f5fa8;
+    --chip-bg: #f4f5f7;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0d0f12;
+      --fg: #e8eaef;
+      --muted: #9aa2b1;
+      --line: #23272e;
+      --line-strong: #2f343d;
+      --accent: #86aef5;
+      --chip-bg: #16191e;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 46rem; margin: 0 auto; padding: 3.5rem 1.25rem 5rem; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; text-underline-offset: 2px; }
+  a:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
+
+  .crumb { margin: 0 0 2.1rem; font-size: .82rem; }
+  .crumb a { color: var(--muted); }
+  .crumb a:hover { color: var(--accent); }
+  .crumb .sep { margin: 0 .45rem; opacity: .55; }
+
+  header.intro { padding-bottom: 2.25rem; border-bottom: 1px solid var(--line); }
+  h1 {
+    margin: 0 0 .35rem;
+    font-size: 2rem;
+    line-height: 1.2;
+    letter-spacing: -0.015em;
+    font-weight: 700;
+  }
+  h1 .sub { font-weight: 500; font-size: 1.15rem; color: var(--muted); margin-left: .5rem; letter-spacing: 0; }
+  .role { margin: 0 0 1.15rem; color: var(--muted); font-size: .95rem; }
+  .role .sep { margin: 0 .5rem; opacity: .55; }
+  .intro p { margin: 0 0 1rem; max-width: 42rem; }
+  .intro p:last-child { margin-bottom: 0; }
+  .lede { font-size: 1.02rem; }
+  .btnrow { margin-top: 1.5rem; display: flex; flex-wrap: wrap; gap: .5rem; }
+  .btn {
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    padding: .4rem .95rem;
+    font-size: .9rem;
+    color: var(--fg);
+    transition: border-color .15s ease, color .15s ease;
+  }
+  .btn:hover { border-color: var(--accent); color: var(--accent); text-decoration: none; }
+  .btn.primary { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+  .btn.primary:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+  section { padding-top: 2.6rem; }
+  h2 {
+    margin: 0 0 .25rem;
+    font-size: .78rem;
+    font-weight: 600;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .section-note { margin: 0 0 1.4rem; color: var(--muted); font-size: .9rem; }
+  h3 { margin: 1.75rem 0 .45rem; font-size: .98rem; font-weight: 600; letter-spacing: -0.005em; }
+  h3:first-of-type { margin-top: .6rem; }
+  section > p, section > ul, section > ol, section > dl, section > pre, section > table { max-width: 43rem; }
+  section p { margin: 0 0 1rem; }
+  ul.plain { margin: 0 0 1rem; padding-left: 1.1rem; }
+  ul.plain li { margin: .3rem 0; }
+  strong { font-weight: 600; }
+
+  pre {
+    background: var(--chip-bg);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: .85rem 1rem;
+    overflow-x: auto;
+    font-size: .82rem;
+    line-height: 1.55;
+    margin: 0 0 1.2rem;
+  }
+  code { font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace; font-size: .88em; }
+  pre code { font-size: 1em; }
+
+  table { width: 100%; border-collapse: collapse; font-size: .9rem; margin: 0 0 1.2rem; }
+  th, td { text-align: left; padding: .5rem .6rem .5rem 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+  td:first-child { white-space: nowrap; padding-right: 1.1rem; }
+  td code { font-size: .82rem; }
+
+  dl.facts {
+    display: grid;
+    grid-template-columns: 7.5rem 1fr;
+    gap: .4rem 1rem;
+    margin: 0 0 1.2rem;
+    font-size: .9rem;
+  }
+  dl.facts dt { color: var(--muted); }
+  dl.facts dd { margin: 0; }
+
+  .chip {
+    display: inline-block;
+    background: var(--chip-bg);
+    border-radius: 4px;
+    padding: .05rem .4rem;
+    font-size: .78rem;
+    color: var(--muted);
+    margin-right: .3rem;
+  }
+
+  footer {
+    margin-top: 3.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: .82rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: .5rem;
+  }
+  footer a { color: var(--muted); text-decoration: underline; text-underline-offset: 2px; }
+  footer a:hover { color: var(--accent); }
+
+  @media (max-width: 30rem) {
+    .wrap { padding: 2.5rem 1.1rem 4rem; }
+    h1 { font-size: 1.65rem; }
+    h1 .sub { display: block; margin: .25rem 0 0; font-size: 1rem; }
+    dl.facts { grid-template-columns: 1fr; gap: 0 0; }
+    dl.facts dt { font-size: .78rem; margin-top: .5rem; }
+    td:first-child { white-space: normal; }
+  }
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Person",
+      "@id": "https://heok0308hth-glitch.github.io/#person",
+      "name": "Taehyeok Heo",
+      "alternateName": "허태혁",
+      "url": "https://heok0308hth-glitch.github.io/",
+      "sameAs": ["https://github.com/heok0308hth-glitch"]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://heok0308hth-glitch.github.io/hjtk/#app",
+      "name": "HJTK",
+      "alternateName": "HJTK — AI 팀 안드로이드 비서",
+      "url": "https://heok0308hth-glitch.github.io/hjtk/",
+      "description": "HJTK is a personal Android assistant that ships no AI model of its own. It signs into the web apps of Claude, ChatGPT, Gemini, Grok and DeepSeek without an API key, then conducts them as one team: a project manager writes a charter and rubric, tickets move through sprints, a different company's model grades each file, stand-ups re-plan with the remaining time, and the finished work is packaged on the phone into a signed APK or a bound document.",
+      "applicationCategory": "ProductivityApplication",
+      "applicationSubCategory": "AI assistant",
+      "operatingSystem": "Android 9 (API 28) or later, arm64-v8a",
+      "softwareVersion": "3.7.1",
+      "datePublished": "2026-11-25",
+      "downloadUrl": "https://github.com/heok0308hth-glitch/HJTK/releases/download/v3.7.1/HJTK-3.7.1.apk",
+      "installUrl": "https://github.com/heok0308hth-glitch/HJTK/releases",
+      "softwareHelp": "https://github.com/heok0308hth-glitch/HJTK#readme",
+      "releaseNotes": "https://github.com/heok0308hth-glitch/HJTK/releases/tag/v3.7.1",
+      "license": "https://opensource.org/licenses/MIT",
+      "isAccessibleForFree": true,
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "KRW" },
+      "fileSize": "21MB",
+      "inLanguage": ["en", "ko"],
+      "programmingLanguage": "Kotlin",
+      "author": { "@id": "https://heok0308hth-glitch.github.io/#person" },
+      "keywords": "Android AI assistant, multi-agent AI, Kotlin, Jetpack Compose, Claude, ChatGPT, Gemini, Grok, DeepSeek, AI orchestration, on-device APK build",
+      "featureList": [
+        "Company mode: 30-minute to 3-hour projects with a PM charter, sprints, tickets, stand-ups and final QA",
+        "Ticket grading by an AI from a different vendor, with revisions below 8 out of 10",
+        "Key-free access to Claude, ChatGPT, Gemini, Grok and DeepSeek through in-app web sign-in",
+        "On-device APK forge: run check, manifest patch, icon, v2/v3 signing with a device Keystore key",
+        "3D studio with a pure Kotlin mesh kernel, glTF and OBJ export",
+        "On-device AI phone calls with the user's own cloned voice, and hard safety limits",
+        "One-tap approval gate bound to a canonical argument hash"
+      ],
+      "sameAs": [
+        "https://github.com/heok0308hth-glitch/HJTK",
+        "https://github.com/heok0308hth-glitch/ensemble"
+      ]
+    },
+    {
+      "@type": "SoftwareSourceCode",
+      "@id": "https://heok0308hth-glitch.github.io/hjtk/#source",
+      "name": "HJTK source code",
+      "description": "Kotlin and Jetpack Compose source of HJTK: the Android app, the bundled Ensemble orchestration SDK, an on-device APK packager, a 3D mesh kernel, an on-device voice engine and a phone-call companion app.",
+      "codeRepository": "https://github.com/heok0308hth-glitch/HJTK",
+      "url": "https://github.com/heok0308hth-glitch/HJTK",
+      "programmingLanguage": ["Kotlin", "JavaScript"],
+      "runtimePlatform": "Android",
+      "targetProduct": { "@id": "https://heok0308hth-glitch.github.io/hjtk/#app" },
+      "license": "https://opensource.org/licenses/MIT",
+      "author": { "@id": "https://heok0308hth-glitch.github.io/#person" },
+      "dateCreated": "2026-11-22",
+      "dateModified": "2026-11-25",
+      "keywords": "Kotlin, Android, Jetpack Compose, multi-agent orchestration, AI assistant source code"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Taehyeok Heo", "item": "https://heok0308hth-glitch.github.io/" },
+        { "@type": "ListItem", "position": 2, "name": "HJTK", "item": "https://heok0308hth-glitch.github.io/hjtk/" }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="wrap">
+
+  <p class="crumb"><a href="/">Taehyeok Heo</a><span class="sep">/</span>HJTK</p>
+
+  <header class="intro">
+    <h1>HJTK</h1>
+    <p class="role">Android AI assistant<span class="sep">·</span>Kotlin &amp; Jetpack Compose<span class="sep">·</span>v3.7.1<span class="sep">·</span>MIT<span class="sep">·</span>free</p>
+    <p class="lede">HJTK is a personal Android assistant that ships <strong>no AI model of its own</strong>. It signs into the web apps of Claude, ChatGPT, Gemini, Grok and DeepSeek inside the app — no API key, no billing — and then conducts them as one team. In project mode they work like a small company for thirty minutes to three hours and hand back something you can actually use: an installable app, a printable report, a 3D model.</p>
+    <p>It is the phone-sized version of a simple idea: one model has one blind spot, one quota and one queue. Give a goal to five models from five different companies, let a planner own the quality, let a market hand out the work, and let a rival vendor grade it. The engine behind that is published separately as the open-source <a href="/ensemble/">Ensemble</a> SDK, and the whole app is MIT-licensed Kotlin.</p>
+    <div class="btnrow">
+      <a class="btn primary" href="https://github.com/heok0308hth-glitch/HJTK/releases/download/v3.7.1/HJTK-3.7.1.apk">Download APK 3.7.1</a>
+      <a class="btn" href="https://github.com/heok0308hth-glitch/HJTK/releases">Releases</a>
+      <a class="btn" href="https://github.com/heok0308hth-glitch/HJTK">Source on GitHub</a>
+      <a class="btn" href="/ensemble/">Ensemble SDK</a>
+    </div>
+  </header>
+
+  <section id="what">
+    <h2>What it does</h2>
+    <p class="section-note">A chat window answers one question. HJTK gives five models a job and a deadline.</p>
+
+    <dl class="facts">
+      <dt>Problem</dt>
+      <dd>Every AI is good at something different, but asking one of them everything, or copying text between browser tabs by hand, wastes the others. API keys cost money, and screen-tapping agents are slow and expensive.</dd>
+      <dt>Approach</dt>
+      <dd>Five logged-in web AIs become one team. The app holds the process — planning, dispatch, review, approval — and takes only text from the models.</dd>
+      <dt>Result</dt>
+      <dd>In project mode five AIs work for 30 minutes to 3 hours: a PM writes sprints, another company's model grades the work and sends it back below standard, and the remaining time goes into quality. Output is a project folder and a report; anything that leaves the phone waits for one tap.</dd>
+    </dl>
+  </section>
+
+  <section id="company">
+    <h2>Company mode</h2>
+    <p class="section-note">Project mode: an AI team that actually works for an hour, not one answer dressed up as a plan.</p>
+
+    <h3>Charter and rubric</h3>
+    <p>The PM opens with a charter for this project alone: the deliverable, its reader, four or five scoring criteria (for example <em>accuracy — every number carries a source</em>, <em>executability — a plan someone can run tomorrow</em>), a file plan and milestones. Every review and the final QA grade against those criteria, not against a generic notion of good writing.</p>
+
+    <h3>One ticket, one file</h3>
+    <p>A long document becomes one file per chapter; code becomes its real paths. Later tickets read earlier files through <code>inputs</code>, so the work composes instead of repeating. When two members are given the same file in one sprint, the scheduler orders them automatically.</p>
+
+    <h3>Graded like a code review</h3>
+    <p>The author's work is reviewed by an AI from a <em>different</em> company, which returns per-criterion scores and a list of things that must be fixed as JSON. Below 8 out of 10, the ticket goes back with those notes (at most twice), and the best-scoring version is the one merged into the folder.</p>
+
+    <h3>Stand-ups that re-plan</h3>
+    <p>Between sprints the PM sees the file status (character count, score, review remarks), the shared board, the decision log and the time left, then plans the next sprint in a fixed order: missing files first, then low scores, then depth. It ends early only when every file is above 9 and there is nothing worth adding.</p>
+
+    <h3>A time budget, kept</h3>
+    <p>Choose 30 minutes, 1, 2 or 3 hours. Time for the closing QA and report is reserved up front, so a project cannot run out of clock before it can write down what it did.</p>
+
+    <h3>Built to survive an hour on a phone</h3>
+    <ul class="plain">
+      <li>State is checkpointed after every ticket: if the app is closed, finished work is not repeated.</li>
+      <li>The CPU is held awake while the screen is off.</li>
+      <li>When the phone gets hot, HJTK rests between tickets and lowers how many run at once.</li>
+    </ul>
+
+    <h3>The report is partly the app's</h3>
+    <p>The prose is written by the team, but the work log — average score per sprint, a table of tickets, owners, reviewers and scores, elapsed time, contributions, tokens — is attached by the app from what actually happened.</p>
+  </section>
+
+  <section id="delivery">
+    <h2>Delivering the result</h2>
+    <p class="section-note">Making something and stopping there is not a result. The team's output is packaged into what you can open.</p>
+
+    <h3>An APK, built on the phone</h3>
+    <p>If the team wrote a web app, HJTK packages it into an installable, signed Android app without a computer or a server:</p>
+    <ul class="plain">
+      <li>The shell is a 6 KB app with a single WebView (<code>:shell</code>), compiled into HJTK unsigned.</li>
+      <li>The web files are copied into <code>assets/www/</code>.</li>
+      <li>Same-length placeholders for the package name and app label are overwritten in place inside the compiled binary manifest.</li>
+      <li>The launcher icon is drawn from the first letter of the app name.</li>
+      <li><code>apksig</code> signs it with v2 and v3 schemes, using a key created in the device Keystore that never leaves the phone.</li>
+    </ul>
+
+    <h3>A run check before delivery</h3>
+    <p>Before packaging, the app is really opened in an invisible window and its console errors and blank screens are collected. An error creates a fix ticket against the file that owns it (at most twice), so a delivered app starts.</p>
+
+    <h3>Documents bound into one edition</h3>
+    <p>Chapter-per-file Markdown is bound into a single HTML edition with a table of contents; printing it gives a clean PDF, and a merged Markdown file is included.</p>
+
+    <h3>Where it lands</h3>
+    <p>A deliverable card in the conversation carries install, open, share and reveal buttons, and the same files are written to <code>Download/HJTK/&lt;project&gt;/</code> together with a project ZIP.</p>
+
+    <p>Packaging is covered by JVM tests that pack and sign a real shell APK, verify it with <code>apksig</code>, parse the package and the Korean app label with <code>aapt2</code>, and pass <code>zipalign -c 4</code>.</p>
+  </section>
+
+  <section id="3d">
+    <h2>3D studio</h2>
+    <p class="section-note">Say "make it in 3D" and the team models a real scene; you fix it with your fingers and take it into Blender.</p>
+    <ul class="plain">
+      <li><strong>HT-Scene</strong> is one JSON scene in Blender's vocabulary: nine primitives (box, sphere, cylinder, cone, torus, plane, capsule, lathe, extrude), parent links, materials (colour, metalness, roughness) and modifiers (mirror, linear/radial/helical array, subdivision, bevel).</li>
+      <li><strong>A pure Kotlin 3D kernel</strong> (<code>:mesh</code>) does n-gon meshes, Catmull–Clark subdivision, ear-clipping triangulation, seam welding, glTF 2.0 (<code>.glb</code>) and OBJ/MTL export, and CPU rasterising — Workbench-style solid shading with a per-pixel object id for tap selection and the orange outline.</li>
+      <li><strong>The studio view</strong> keeps two fingers for the camera (zoom, pan, orbit) and one finger for the chosen tool (view, move, rotate, scale), with dimension sliders, materials, 60 steps of undo, and export to <code>Download/HJTK/3D</code>.</li>
+      <li><strong>Hand it to the AI:</strong> "longer legs, oak top" is passed to the code-strongest members in turn; a scene that will not open, or a reply that merely repeats the instruction, is dropped and the next model continues.</li>
+    </ul>
+    <p>Exports pass the Khronos glTF validator with zero errors and warnings, and importing the <code>.glb</code> (node hierarchy, quaternions) and the <code>.obj</code> (world coordinates) into Blender 5.3 places every part within 0.00001 m.</p>
+  </section>
+
+  <section id="ensemble">
+    <h2>Working as an ensemble</h2>
+    <p class="section-note">The part that keeps one strong model from quietly doing everything.</p>
+
+    <h3>Bidding, not assignment</h3>
+    <p>Each task goes to a market: <code>bid = capability / 10 − 0.22 × current load + conductor's naming bonus</code>, where capability mixes a vendor prior with the live success rate. With three or more members the centre takes no task at all, so quality ownership and labour stay separate.</p>
+
+    <h3>A shared board</h3>
+    <p>Members end replies with a short <code>[board]</code> block of facts, decisions, warnings and questions. Everyone who starts later reads it, so members that never depend on each other still do not duplicate or contradict each other.</p>
+
+    <h3>Rival cross-checks</h3>
+    <p>When a result lands, an idle member from a different company reviews it in parallel. The main flow does not wait for it.</p>
+
+    <h3>Autonomous gap filling</h3>
+    <p>The centre compares the result against the board, adds missing work itself, and hands failed work to another member.</p>
+
+    <h3>A scoreboard with real numbers</h3>
+    <p>Vendor profiles carry the honest weaknesses — web usage limits, format obedience, Korean nuance — and the scoreboard corrects them with measured success rate, speed and limits. When a usage-limit notice appears, that member is rested for the announced time and replaced immediately.</p>
+
+    <h3>Stopping means stopping</h3>
+    <p>Pause leaves zero new requests in flight; stop cancels requests that are already running and also presses the site's own stop button. Both are covered by unit tests.</p>
+  </section>
+
+  <section id="keyless">
+    <h2>Five AI companies, no API key</h2>
+    <ul class="plain">
+      <li>Each AI site opens in an in-app WebView, and a thin adapter (<code>assets/webai.js</code>) finds the input box, the send button and the answer area.</li>
+      <li>Existing answers on screen are marked just before sending, and only unmarked answers are read as new — the "it read the previous answer" failure is prevented structurally rather than by luck.</li>
+      <li>One Google account signs into Claude, ChatGPT and Grok through their own "continue with Google" buttons in a single pass.</li>
+      <li>DeepSeek is read through three cross-checked paths: the page's own stream (P0), the rendered screen (P1) and the server record (P2).</li>
+    </ul>
+  </section>
+
+  <section id="calls">
+    <h2>AI phone calls, on the device</h2>
+    <ul class="plain">
+      <li>Chatterbox Multilingual runs as ONNX on the phone and speaks in <strong>your own registered voice</strong>. The engine is a plain-JVM module (<code>voicecore</code>), tested against the Python reference for identical sound tokens.</li>
+      <li>Back-channels ("Ne.") overlap with phrase-level synthesis so the first line is not late.</li>
+      <li>Safety is fixed, not configurable: every AI call opens by saying it is an AI assistant, emergency numbers are blocked, and the limits are five calls a day and ten minutes between calls to the same number.</li>
+    </ul>
+  </section>
+
+  <section id="gate">
+    <h2>Approval gate</h2>
+    <p>Commands with outside effects — mail, sharing, deletion, a GitHub upload — run only through a one-time approval token bound to the SHA-256 digest of the canonicalised arguments. If an argument changes after you approved it, it will not run. The approval sentence is written by a template, never by a model.</p>
+  </section>
+
+  <section id="thermal">
+    <h2>Heat and GitHub</h2>
+    <ul class="plain">
+      <li><strong>Thermal forecast governor:</strong> Android's thermal headroom forecast and battery temperature make HJTK slow down <em>before</em> it gets hot — fewer concurrent tasks, hidden web pages frozen, heavy work deferred.</li>
+      <li><strong>One-commit upload:</strong> "put it on GitHub" lands the deliverables as a single commit through the Git Data API (blob → tree → commit → ref). A missing repository is created private; keystores, <code>.env</code>, key files and <code>build/</code> are excluded; code blocks in the written result are unpacked into real files.</li>
+    </ul>
+  </section>
+
+  <section id="architecture">
+    <h2>Architecture</h2>
+    <p class="section-note">The brain lives in an SDK that has nothing to do with Android. The app is one use of it, with web connections, tools and screens on top.</p>
+
+    <pre><code>app/            Android app, Jetpack Compose
+  core/         app-only Kotlin — command dictionary, AEP-1 parser,
+                APK forge, GitHub push, document binding
+  engine/       web AI (WebView) · DeepSeek · one-account sign-in ·
+                thermal governor · scoreboard · delivery · AI health
+  agent/        JobRunner — job lifetime, pause/stop, routing
+  tools/        command → Android action
+  call/         default dialer · AI call loop
+  ui/           Compose screens · StageView
+ensemble/       Kotlin multi-agent SDK (no Android dependency)
+                Company · Conductor · CrewDesk · Board · Dispatch ·
+                ApprovalGate · Ports
+mesh/           pure Kotlin 3D kernel — meshes, subdivision, glTF, OBJ, raster
+voicecore/      speech engine (pure JVM) — tokenizer, generation, Korean reading
+shell/          the 6 KB WebView shell used for packaging
+ear/            call listener, shipped separately so Play Protect
+                does not block installing the main app
+samples/cli/    run an ensemble from a terminal (--demo needs no keys)</code></pre>
+
+    <p>About 17,000 lines of Kotlin and Java, six modules, more than 150 commands.</p>
+  </section>
+
+  <section id="install">
+    <h2>Download and install</h2>
+    <dl class="facts">
+      <dt>APK</dt>
+      <dd><a href="https://github.com/heok0308hth-glitch/HJTK/releases/download/v3.7.1/HJTK-3.7.1.apk">HJTK-3.7.1.apk</a> · about 21 MB</dd>
+      <dt>Requires</dt>
+      <dd>Android 9 (API 28) or later · arm64-v8a</dd>
+      <dt>Install</dt>
+      <dd>Open the APK and allow installing from HJTK once; Play Protect may show a scan screen.</dd>
+      <dt>Voice</dt>
+      <dd>The published APK carries no personal voice fingerprint. Register your own voice in the app if you want the AI calls to sound like you.</dd>
+      <dt>From source</dt>
+      <dd><code>./gradlew :app:assembleRelease</code></dd>
+    </dl>
+    <p>Release signing takes <code>keystore/hjtk-release.jks</code> plus <code>HJTK_KS_PASS</code> or <code>keystore/keystore.properties</code>; neither is committed, and an unsigned build is produced when they are absent.</p>
+  </section>
+
+  <section id="verification">
+    <h2>Verification</h2>
+    <p class="section-note">The repository reports 135 passing tests. What they cover:</p>
+    <table>
+      <thead><tr><th>Area</th><th>What is checked</th></tr></thead>
+      <tbody>
+        <tr><td>SDK (pure JVM)</td><td>16 tests over the conductor and company mode; the graded team runs to completion; HTTP ports against a local fake server (OpenAI-compatible, Anthropic, 429 limit, connection failure). CI runs the <code>--demo</code> example with no keys.</td></tr>
+        <tr><td>APK packager</td><td>Pack a real shell APK, sign, verify with <code>apksig</code> v2, read the package and Korean label with <code>aapt2</code>, <code>zipalign -c 4</code>, and refuse names that exceed the placeholder.</td></tr>
+        <tr><td>Company simulation</td><td>A two-hour project runs to the end in seconds on a fake clock: sprint repetition, rejection and revision, finishing after most of the budget, early finish above 9, stop → restart → resume without repeating. This test caught three real bugs.</td></tr>
+        <tr><td>Unit tests</td><td>Whole conductor flow on a fake team, limit detection and replacement, blocked search handed to a model, even spread of work, zero requests while paused, cancellation on stop, single-commit upload with secrets excluded, board parsing.</td></tr>
+        <tr><td>Render tests</td><td>48 screens rendered at 393 dp with Robolectric and Roborazzi for visual review, including the 3D studio in both themes.</td></tr>
+        <tr><td>3D kernel</td><td>Closed, outward-facing shapes, triangulation that preserves concave area, subdivision, mirror and arrays, parent transforms, cyclic parents, lenient JSON.</td></tr>
+        <tr><td>Save-gate regression</td><td>The real 2026-11-25 failure — an instruction saved as a deliverable and scored 8.0 — is reproduced and must stay clean.</td></tr>
+        <tr><td>Voice engine</td><td>Identical sound tokens against the Python reference with the real ONNX model.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="history">
+    <h2>Version history</h2>
+    <table>
+      <thead><tr><th>Version</th><th>Highlight</th></tr></thead>
+      <tbody>
+        <tr><td>3.7.1</td><td>3D studio and save gate — pure Kotlin 3D kernel, finger editing, AI scene edits, glTF/OBJ export verified in Blender; instruction echoes and cut-off replies filtered before saving; unread grades are no longer recorded as 8.0.</td></tr>
+        <tr><td>3.7</td><td>The orchestration core published as the pure Kotlin Ensemble SDK, with the <code>Ensemble.team { }</code> builder, HTTP ports, a terminal sample and JitPack distribution.</td></tr>
+        <tr><td>3.6</td><td>Delivery — a web app packaged into a signed APK on the phone; documents bound into an HTML edition; project ZIP; AI health checks with failure reasons and screen diagnostics.</td></tr>
+        <tr><td>3.5</td><td>Company mode — PM and charter, sprints and tickets, rival-vendor grading with rejection and revision, stand-ups, final QA, report, 30 minutes to 3 hours, checkpoint resume.</td></tr>
+        <tr><td>3.4</td><td>Ensemble — dispatch market, shared board, cross-checks, autonomous gap filling, immediate pause and stop, GitHub upload.</td></tr>
+        <tr><td>3.1 – 3.3</td><td>Key-free AI sign-in, thermal forecast governor, dark mode by default, the conductor and stage animation, automatic replacement at usage limits, real Gmail sending.</td></tr>
+        <tr><td>3.0</td><td>On-device AI calls in your own voice, and a screen-text map that cut tokens by 70–85%.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="limits">
+    <h2>Honest limits</h2>
+    <ul class="plain">
+      <li>When an AI site changes its layout, an adapter may need fixing; generic fallbacks for the input box and the answer area are kept for that case.</li>
+      <li>Web automation can conflict with a service's terms. HJTK is designed as a personal tool on your own accounts and sessions, and keeps request rates low.</li>
+      <li>One to three hours of work can hit a web AI's usage limit. A limited member is rested and replaced; if everyone is limited, the project slows down.</li>
+      <li>An APK built on a phone is signed with a device key, so installing it once requires allowing installs from HJTK.</li>
+      <li>Apps the team builds run on web technology (HTML, CSS, JS). Apps that need deep device features — camera, notifications — are not yet possible.</li>
+      <li>Device verification happened on the author's own phone per release; the build environment has no device, so unit and render tests stand in for it.</li>
+    </ul>
+  </section>
+
+  <section id="related">
+    <h2>Elsewhere</h2>
+    <ul class="plain">
+      <li><a href="/ensemble/">Ensemble</a> — the Kotlin multi-agent orchestration SDK inside HJTK, usable from any JVM or Android project.</li>
+      <li><a href="https://github.com/heok0308hth-glitch/HJTK">github.com/heok0308hth-glitch/HJTK</a> — source, issues and release notes.</li>
+      <li>Built with Chatterbox Multilingual, ONNX Runtime, ML Kit text recognition, Pretendard, Jetpack Compose, Robolectric and Roborazzi.</li>
+    </ul>
+  </section>
+
+  <footer>
+    <span>© 2026 Taehyeok Heo · MIT License</span>
+    <span><a href="/">Hub</a> · <a href="/ensemble/">Ensemble</a> · <a href="https://github.com/heok0308hth-glitch/HJTK">GitHub</a></span>
+  </footer>
+
+</div>
+</body>
+</html>

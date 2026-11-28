@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ensemble — a Kotlin multi-agent orchestration SDK that makes several LLMs work as one team</title>
+<meta name="description" content="A Kotlin multi-agent orchestration SDK: a center plans and reviews, a load-aware market dispatches the work, and a model from another vendor checks every result.">
+<meta name="author" content="Taehyeok Heo">
+<meta name="robots" content="index, follow">
+<meta name="keywords" content="Ensemble, Kotlin multi-agent orchestration, LLM orchestration SDK, AI agents, Claude, GPT, Gemini, Grok, DeepSeek, Ollama, JitPack, coroutines, AI team">
+<link rel="canonical" href="https://heok0308hth-glitch.github.io/ensemble/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Taehyeok Heo">
+<meta property="og:title" content="Ensemble — make several LLMs work as one team, in Kotlin">
+<meta property="og:description" content="A center plans and reviews, a load-aware market hands out the work, a shared board keeps everyone in sync, and a rival vendor checks every result. Pure Kotlin, no framework, no Android dependency.">
+<meta property="og:url" content="https://heok0308hth-glitch.github.io/ensemble/">
+<meta property="og:image" content="https://heok0308hth-glitch.github.io/ensemble/social.png">
+<meta property="og:image:alt" content="Timeline of an Ensemble run: the strongest model alone versus a five-vendor team">
+<meta property="og:locale" content="en_US">
+<meta property="article:author" content="Taehyeok Heo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Ensemble — Kotlin multi-agent orchestration SDK">
+<meta name="twitter:description" content="Five vendors finish 1.4× faster than the strongest model alone, and 25 of 25 runs finish when the lead runs out of quota. Pure Kotlin, two runtime dependencies, MIT.">
+<meta name="twitter:image" content="https://heok0308hth-glitch.github.io/ensemble/social.png">
+<style>
+  :root {
+    --bg: #ffffff;
+    --fg: #15171c;
+    --muted: #5b6170;
+    --line: #e4e6eb;
+    --line-strong: #d2d6dd;
+    --accent: #1f5fa8;
+    --chip-bg: #f4f5f7;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0d0f12;
+      --fg: #e8eaef;
+      --muted: #9aa2b1;
+      --line: #23272e;
+      --line-strong: #2f343d;
+      --accent: #86aef5;
+      --chip-bg: #16191e;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 46rem; margin: 0 auto; padding: 3.5rem 1.25rem 5rem; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; text-underline-offset: 2px; }
+  a:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
+
+  .crumb { margin: 0 0 2.1rem; font-size: .82rem; }
+  .crumb a { color: var(--muted); }
+  .crumb a:hover { color: var(--accent); }
+  .crumb .sep { margin: 0 .45rem; opacity: .55; }
+
+  header.intro { padding-bottom: 2.25rem; border-bottom: 1px solid var(--line); }
+  h1 {
+    margin: 0 0 .35rem;
+    font-size: 2rem;
+    line-height: 1.2;
+    letter-spacing: -0.015em;
+    font-weight: 700;
+  }
+  .role { margin: 0 0 1.15rem; color: var(--muted); font-size: .95rem; }
+  .role .sep { margin: 0 .5rem; opacity: .55; }
+  .intro p { margin: 0 0 1rem; max-width: 42rem; }
+  .intro p:last-child { margin-bottom: 0; }
+  .lede { font-size: 1.02rem; }
+  .btnrow { margin-top: 1.5rem; display: flex; flex-wrap: wrap; gap: .5rem; }
+  .btn {
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    padding: .4rem .95rem;
+    font-size: .9rem;
+    color: var(--fg);
+    transition: border-color .15s ease, color .15s ease;
+  }
+  .btn:hover { border-color: var(--accent); color: var(--accent); text-decoration: none; }
+  .btn.primary { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+  .btn.primary:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+  section { padding-top: 2.6rem; }
+  h2 {
+    margin: 0 0 .25rem;
+    font-size: .78rem;
+    font-weight: 600;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .section-note { margin: 0 0 1.4rem; color: var(--muted); font-size: .9rem; }
+  h3 { margin: 1.75rem 0 .45rem; font-size: .98rem; font-weight: 600; letter-spacing: -0.005em; }
+  h3:first-of-type { margin-top: .6rem; }
+  section > p, section > ul, section > ol, section > dl, section > pre, section > table { max-width: 43rem; }
+  section p { margin: 0 0 1rem; }
+  ul.plain { margin: 0 0 1rem; padding-left: 1.1rem; }
+  ul.plain li { margin: .3rem 0; }
+  strong { font-weight: 600; }
+
+  pre {
+    background: var(--chip-bg);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: .85rem 1rem;
+    overflow-x: auto;
+    font-size: .82rem;
+    line-height: 1.55;
+    margin: 0 0 1.2rem;
+  }
+  code { font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace; font-size: .88em; }
+  pre code { font-size: 1em; }
+
+  table { width: 100%; border-collapse: collapse; font-size: .9rem; margin: 0 0 1.2rem; }
+  th, td { text-align: left; padding: .5rem .6rem .5rem 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+  td:first-child { padding-right: 1.1rem; }
+  td code { font-size: .82rem; }
+
+  dl.facts {
+    display: grid;
+    grid-template-columns: 7.5rem 1fr;
+    gap: .4rem 1rem;
+    margin: 0 0 1.2rem;
+    font-size: .9rem;
+  }
+  dl.facts dt { color: var(--muted); }
+  dl.facts dd { margin: 0; }
+
+  footer {
+    margin-top: 3.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: .82rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: .5rem;
+  }
+  footer a { color: var(--muted); text-decoration: underline; text-underline-offset: 2px; }
+  footer a:hover { color: var(--accent); }
+
+  @media (max-width: 30rem) {
+    .wrap { padding: 2.5rem 1.1rem 4rem; }
+    h1 { font-size: 1.65rem; }
+    dl.facts { grid-template-columns: 1fr; gap: 0 0; }
+    dl.facts dt { font-size: .78rem; margin-top: .5rem; }
+  }
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Person",
+      "@id": "https://heok0308hth-glitch.github.io/#person",
+      "name": "Taehyeok Heo",
+      "alternateName": "허태혁",
+      "url": "https://heok0308hth-glitch.github.io/",
+      "sameAs": ["https://github.com/heok0308hth-glitch"]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://heok0308hth-glitch.github.io/ensemble/#app",
+      "name": "Ensemble",
+      "alternateName": "Ensemble SDK",
+      "url": "https://heok0308hth-glitch.github.io/ensemble/",
+      "description": "Ensemble is a Kotlin multi-agent orchestration SDK that makes several LLM providers work as one team. A center plans and reviews, a load-aware dispatch market hands out tasks, a shared board keeps members in sync, and a model from a different vendor cross-checks every result. It runs personal-mode jobs of a few minutes and company-mode projects of 30 minutes to hours, checkpoints them after every ticket, and needs no framework and no Android dependency.",
+      "applicationCategory": "DeveloperApplication",
+      "applicationSubCategory": "Multi-agent orchestration library",
+      "operatingSystem": "JVM 17 or later, Android",
+      "softwareVersion": "0.1.1",
+      "datePublished": "2026-11-25",
+      "installUrl": "https://jitpack.io/#heok0308hth-glitch/ensemble",
+      "downloadUrl": "https://jitpack.io/com/github/heok0308hth-glitch/ensemble/v0.1.1/ensemble-v0.1.1.pom",
+      "softwareRequirements": "JVM 17+; kotlinx-coroutines-core and org.json at runtime",
+      "softwareHelp": "https://github.com/heok0308hth-glitch/ensemble#readme",
+      "releaseNotes": "https://github.com/heok0308hth-glitch/ensemble/releases/tag/v0.1.1",
+      "license": "https://opensource.org/licenses/MIT",
+      "isAccessibleForFree": true,
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "KRW" },
+      "inLanguage": ["en", "ko"],
+      "programmingLanguage": "Kotlin",
+      "author": { "@id": "https://heok0308hth-glitch.github.io/#person" },
+      "keywords": "Kotlin multi-agent orchestration, LLM orchestration SDK, AI agents, Claude, GPT, Gemini, Grok, DeepSeek, Ollama, JitPack, coroutines",
+      "featureList": [
+        "Center that plans, reviews and owns quality, taking no task itself with three or more members",
+        "Dispatch market that bids out every task by capability, live success rate and current load",
+        "Shared board of facts, decisions, warnings and questions that later members read",
+        "Rival-vendor cross-checks pinned to the board as warnings the composer must fix",
+        "Failover, benching on usage limits and continued cut-off replies, with the center replaced if it fails",
+        "Approval gate binding an outside action to a canonicalised argument hash in a one-time HMAC token",
+        "conduct() for minutes-scale jobs and project() for 30-minute to hours-scale sprints, with checkpoints",
+        "Ports for Anthropic, OpenAI, Gemini, DeepSeek, Grok, OpenRouter, Ollama and any OpenAI-compatible endpoint"
+      ],
+      "sameAs": [
+        "https://github.com/heok0308hth-glitch/ensemble",
+        "https://jitpack.io/#heok0308hth-glitch/ensemble"
+      ]
+    },
+    {
+      "@type": "SoftwareSourceCode",
+      "@id": "https://heok0308hth-glitch.github.io/ensemble/#source",
+      "name": "Ensemble source code",
+      "description": "Kotlin source of the Ensemble SDK: Ensemble, Conductor, Company, CrewDesk, Board and Dispatch, the approval gate, tool registry, model ports, simulated members, a CLI sample and the orchestration benchmark.",
+      "codeRepository": "https://github.com/heok0308hth-glitch/ensemble",
+      "url": "https://github.com/heok0308hth-glitch/ensemble",
+      "programmingLanguage": "Kotlin",
+      "runtimePlatform": ["JVM", "Android"],
+      "targetProduct": { "@id": "https://heok0308hth-glitch.github.io/ensemble/#app" },
+      "license": "https://opensource.org/licenses/MIT",
+      "author": { "@id": "https://heok0308hth-glitch.github.io/#person" },
+      "dateCreated": "2026-11-24",
+      "dateModified": "2026-11-25",
+      "keywords": "Kotlin, coroutines, LLM orchestration, multi-agent SDK source",
+      "hasPart": [
+        { "@type": "SoftwareSourceCode", "name": "Ensemble library", "codeRepository": "https://github.com/heok0308hth-glitch/ensemble/tree/main/ensemble" },
+        { "@type": "SoftwareSourceCode", "name": "CLI sample", "codeRepository": "https://github.com/heok0308hth-glitch/ensemble/tree/main/samples/cli" },
+        { "@type": "SoftwareSourceCode", "name": "Orchestration benchmark", "codeRepository": "https://github.com/heok0308hth-glitch/ensemble/tree/main/samples/bench" }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Taehyeok Heo", "item": "https://heok0308hth-glitch.github.io/" },
+        { "@type": "ListItem", "position": 2, "name": "Ensemble", "item": "https://heok0308hth-glitch.github.io/ensemble/" }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="wrap">
+
+  <p class="crumb"><a href="/">Taehyeok Heo</a><span class="sep">/</span>Ensemble</p>
+
+  <header class="intro">
+    <h1>Ensemble</h1>
+    <p class="role">Kotlin multi-agent orchestration SDK<span class="sep">·</span>JVM 17+ &amp; Android<span class="sep">·</span>v0.1.1<span class="sep">·</span>MIT<span class="sep">·</span>JitPack</p>
+    <p class="lede"><strong>Make several LLMs work as one team.</strong> A center plans and reviews, a load-aware market hands out the work, a shared board keeps everyone in sync, and a model from a <em>different</em> vendor checks every result. Pure Kotlin and coroutines: no framework, no Android dependency, two runtime libraries.</p>
+    <p>It is the engine behind the Android app <a href="/hjtk/">HJTK</a>, split out so any JVM, server or Android project can use it. You bring keys for whichever vendors you already pay for — or a local Ollama model — and get a planner, a dispatcher, a reviewer, failover and an approval gate instead of one prompt loop.</p>
+    <div class="btnrow">
+      <a class="btn primary" href="https://github.com/heok0308hth-glitch/ensemble">Source on GitHub</a>
+      <a class="btn" href="https://jitpack.io/#heok0308hth-glitch/ensemble">JitPack</a>
+      <a class="btn" href="https://github.com/heok0308hth-glitch/ensemble/blob/main/docs/architecture.md">Architecture</a>
+      <a class="btn" href="https://github.com/heok0308hth-glitch/ensemble/blob/main/docs/bench.md">Benchmark</a>
+    </div>
+  </header>
+
+  <section id="start">
+    <h2>Start in a few lines</h2>
+    <p class="section-note">Declare the team, give it a goal. Members bid for the work themselves.</p>
+<pre><code>val team = Ensemble.team {
+    member(Vendor.CLAUDE, Ports.anthropic(System.getenv("ANTHROPIC_API_KEY")))
+    member(Vendor.GPT, Ports.openAi(System.getenv("OPENAI_API_KEY")))
+    member(Vendor.GEMINI, Ports.gemini(System.getenv("GEMINI_API_KEY")))
+    member(Vendor.DEEPSEEK, Ports.deepSeek(System.getenv("DEEPSEEK_API_KEY")), lanes = 2)
+    onEvent { println(it.line()) }
+}
+
+val brief = team.conduct("Compare the three biggest design competitions closing in December")
+println(brief.text)</code></pre>
+    <p>No keys yet? Watch a simulated five-vendor team work in your terminal:</p>
+<pre><code>git clone https://github.com/heok0308hth-glitch/ensemble &amp;&amp; cd ensemble
+./gradlew :samples:cli:run --args="--demo"</code></pre>
+  </section>
+
+  <section id="why">
+    <h2>Why a team</h2>
+    <p class="section-note">A single-model agent has three weaknesses that no prompt fixes.</p>
+    <ul class="plain">
+      <li><strong>One blind spot.</strong> A model reviewing its own work tends to miss exactly what it got wrong the first time.</li>
+      <li><strong>One quota.</strong> When the only model hits a usage limit or an outage, the job stops.</li>
+      <li><strong>One queue.</strong> Every step waits behind the same model.</li>
+    </ul>
+    <p>Ensemble runs models the way a small studio runs people. Each mechanism below answers one of those weaknesses, and each is a few dozen lines you can read.</p>
+  </section>
+
+  <section id="how">
+    <h2>How it works</h2>
+    <table>
+      <thead><tr><th>Mechanism</th><th>What it does</th><th>Why it matters</th></tr></thead>
+      <tbody>
+        <tr><td>Center</td><td>The best planner and reviewer splits the goal into a deliverable, acceptance criteria and tasks. With three or more members it takes no task itself.</td><td>Someone owns quality end to end.</td></tr>
+        <tr><td>Dispatch market</td><td>Every member bids on every task: <code>rate/10 + 0.12·named − 0.22·load/lanes − 0.40·center</code>, where <code>rate</code> is the vendor prior bent by live success rate and latency.</td><td>The best model no longer swallows the plan. In the benchmark, a planner that names one model for <em>every</em> task still ends with the work spread across four.</td></tr>
+        <tr><td>Shared board</td><td>Members end replies with a short <code>[board]</code> block of facts, decisions, warnings and questions. It is stripped from the deliverable and fed to everyone who starts later.</td><td>Members that do not depend on each other still stop duplicating and contradicting each other.</td></tr>
+        <tr><td>Rival cross-check</td><td>When a result lands, an idle member from a <em>different vendor</em> reviews it in the background. Problems are pinned to the board as warnings the composer must fix.</td><td>Different companies have different blind spots.</td></tr>
+        <tr><td>Failover &amp; benching</td><td>Empty replies, refusals, usage-limit notices, HTTP errors and replies that merely repeat the prompt pass the same prompt to the next best idle member. Cut-off replies are continued, nothing is graded or saved before it passes the save gate, limit hits and auth errors bench a member for 15 minutes, and if the center fails the next best planner takes over.</td><td>A quota or an outage costs seconds, not the job.</td></tr>
+        <tr><td>Approval gate</td><td>Tools with outside effects need a human yes. The action is canonicalised (RFC 8785 subset) and hashed, and the hash is sealed into a one-time HMAC token, so a changed recipient or body fails verification.</td><td>An agent cannot quietly change what you approved.</td></tr>
+      </tbody>
+    </table>
+    <p>The full design, including the prompt protocol and the checkpoint format, is in <a href="https://github.com/heok0308hth-glitch/ensemble/blob/main/docs/architecture.md">docs/architecture.md</a>.</p>
+  </section>
+
+  <section id="modes">
+    <h2>Two modes</h2>
+    <table>
+      <thead><tr><th></th><th><code>conduct(goal)</code></th><th><code>project(goal, minutes, dir)</code></th></tr></thead>
+      <tbody>
+        <tr><td>Scale</td><td>a few minutes</td><td>30 minutes to several hours</td></tr>
+        <tr><td>Shape</td><td>plan → parallel tasks → gaps → compose → review</td><td>charter → sprints → stand-ups → final QA → report</td></tr>
+        <tr><td>Quality loop</td><td>rival cross-checks, one or two reviews</td><td>every file graded against a project-specific rubric by a rival; below 8.0 goes back with concrete fixes</td></tr>
+        <tr><td>Stops when</td><td>the review passes</td><td>the time budget runs out, or every file scores at least 9.0 and the PM agrees</td></tr>
+        <tr><td>Output</td><td><code>RESULT.md</code> plus any code blocks as real files</td><td>a folder of files and <code>00_REPORT.md</code> with a factual work log</td></tr>
+        <tr><td>Survives a crash</td><td>—</td><td>checkpointed after every ticket to <code>.company.json</code>; call again to resume</td></tr>
+      </tbody>
+    </table>
+<pre><code>val plan = team.project(
+    goal = "A go-to-market plan for a specialty coffee subscription",
+    minutes = 90,
+    dir = File("out/coffee"),
+)</code></pre>
+    <p>When the goal is an app or a game, the company builds an offline web app with its entry point at <code>app/index.html</code>. Pass <code>inspect</code> and it opens the app, turning console errors into fix tickets before delivery.</p>
+  </section>
+
+  <section id="benchmark">
+    <h2>Benchmark</h2>
+    <p class="section-note">Measured on the orchestrator, not on model quality: replies are simulated with vendor-scaled latency, time is virtual, and 150 seeded runs replay exactly.</p>
+    <ul class="plain">
+      <li>Five vendors finish <strong>1.4× faster</strong> than the strongest model alone, and their output carries about five rival cross-checks per job; the solo run has none.</li>
+      <li>When the lead runs out of quota right after planning, <strong>25 of 25</strong> team runs still finish; the solo run finishes <strong>0 of 25</strong>.</li>
+      <li>With one member rate-limited and another failing a quarter of its calls, every run completes — at a cost of about six seconds.</li>
+    </ul>
+    <p>The speedup is bounded by the plan's dependency chain and by the center's serial steps (plan, gap check, review). Ensemble says so instead of hiding it. Full table: <a href="https://github.com/heok0308hth-glitch/ensemble/blob/main/docs/bench.md">docs/bench.md</a>; reproduce it with <code>./gradlew :samples:bench:run</code>.</p>
+  </section>
+
+  <section id="install">
+    <h2>Install</h2>
+<pre><code>// settings.gradle.kts
+dependencyResolutionManagement { repositories { mavenCentral(); maven("https://jitpack.io") } }
+
+// build.gradle.kts
+dependencies { implementation("com.github.heok0308hth-glitch:ensemble:v0.1.1") }</code></pre>
+    <p>JVM 17 or later. The only runtime dependencies are <code>kotlinx-coroutines-core</code> and <code>org.json</code>. On Android the platform already ships <code>org.json</code>, so exclude it:</p>
+<pre><code>implementation("com.github.heok0308hth-glitch:ensemble:v0.1.1") { exclude(group = "org.json", module = "json") }</code></pre>
+  </section>
+
+  <section id="ports">
+    <h2>Connect any model</h2>
+    <table>
+      <thead><tr><th>Port</th><th>Covers</th></tr></thead>
+      <tbody>
+        <tr><td><code>Ports.anthropic(key, model)</code></td><td>Anthropic Messages API</td></tr>
+        <tr><td><code>Ports.openAi(key, model)</code></td><td>OpenAI</td></tr>
+        <tr><td><code>Ports.gemini(key, model)</code></td><td>Google Gemini (OpenAI-compatible endpoint)</td></tr>
+        <tr><td><code>Ports.deepSeek(key)</code> · <code>Ports.grok(key)</code></td><td>DeepSeek, xAI</td></tr>
+        <tr><td><code>Ports.openRouter(key, "vendor/model")</code></td><td>hundreds of models through OpenRouter</td></tr>
+        <tr><td><code>Ports.ollama("qwen3")</code></td><td>local models, fully offline</td></tr>
+        <tr><td><code>Ports.openAiCompatible(name, baseUrl, key, model)</code></td><td>vLLM, LM Studio, gateways, anything that speaks <code>/chat/completions</code></td></tr>
+        <tr><td><code>Ports.fn(name) { prompt -&gt; … }</code></td><td>your own function</td></tr>
+      </tbody>
+    </table>
+    <p>Ports never throw on ordinary failures: they return an empty reply and a reason (<code>HTTP429:…</code>, <code>ERR:…</code>), and the desk hands the work to someone else. Two seats from the same vendor are fine — a second DeepSeek becomes <em>DeepSeek 2</em> — and so are several keys behind one seat: <code>member(v, port1, lanes = 2, port2)</code>.</p>
+  </section>
+
+  <section id="live">
+    <h2>Watch it live</h2>
+    <p><code>team.stages</code> is a <code>StateFlow&lt;Map&lt;String, Stage&gt;&gt;</code>: who leads, the phase, every card with its owner and status, the board, and for projects the sprint, deadline, quality and files. Draw it however you like.</p>
+<pre><code>@Composable
+fun Live(team: Ensemble, jobId: String) {
+    val stage = team.stages.collectAsState().value[jobId] ?: return
+    Column {
+        Text("${stage.phase} · ${(stage.progress * 100).toInt()}%")
+        stage.cards.forEach { Text("${it.who.padEnd(10)} ${it.title} — ${it.doing}") }
+        stage.board.takeLast(3).forEach { Text(it) }
+    }
+}</code></pre>
+    <p><code>JobControl</code> pauses the job (no new requests), resumes it, or aborts it (in-flight requests are cancelled at once).</p>
+  </section>
+
+  <section id="tools">
+    <h2>Tools and approvals</h2>
+<pre><code>val team = Ensemble.team {
+    member(Vendor.CLAUDE, claude); member(Vendor.GEMINI, gemini); member(Vendor.GPT, gpt)
+    tools(Toolbox {
+        tool("web.search", "Search the web", Effect.READ, listOf(Param("q", "query"))) { c -&gt;
+            CommandResult.ok(search(c.args["q"]!!))
+        }
+        tool("mail.send", "Send an email", Effect.EXTERNAL,
+             listOf(Param("to", "address"), Param("body", "text"))) { c -&gt;
+            send(c); CommandResult.ok("sent")
+        }
+    })
+    approve { req -&gt; askTheUser(req.summary, req.warning) }   // default: reject everything
+}</code></pre>
+    <p>The planner sees the catalog and may put a tool in a task. If a tool fails or comes back empty, a research-strong member does the task directly. Payments are denied by policy.</p>
+  </section>
+
+  <section id="testing">
+    <h2>Test without keys</h2>
+    <p><code>Simulated</code> members speak the whole protocol. They take time, and they can be told to fail, hit a limit, or score lower. With <code>kotlinx-coroutines-test</code>, a 90-minute project runs in milliseconds.</p>
+<pre><code>@Test fun projectFinishes() = runTest {
+    val team = Ensemble.team {
+        listOf(Vendor.CLAUDE, Vendor.GPT, Vendor.GEMINI).forEach { member(it, Simulated.port(it)) }
+        member(Vendor.GROK, Simulated.port(Vendor.GROK, Simulated.Profile(failRate = 0.3)))
+        clock = { testScheduler.currentTime }
+    }
+    assertTrue(team.project("A launch plan for a pottery studio", minutes = 90).ok)
+}</code></pre>
+    <p>Every prompt starts with a tag such as <code>[ensemble:plan]</code> or <code>[ensemble:grade]</code> (<code>Prompts.kindOf(prompt)</code>), so runs are easy to grep and your own test doubles can answer by role.</p>
+  </section>
+
+  <section id="language">
+    <h2>Language and your own vendors</h2>
+    <p>Instructions to the models are always English, because models follow English most reliably. The <em>deliverable</em> follows the language of the goal: a goal written in Korean gets a Korean report, and the same holds for Japanese, Chinese, Spanish, French, German and others. Override it with <code>language = Language.KOREAN</code> or <code>Language.named("Vietnamese")</code>.</p>
+    <p>The built-in profiles (Claude, GPT, Gemini, Grok, DeepSeek, Qwen, Mistral, Llama) are honest priors, weaknesses included. Anything else can be described:</p>
+<pre><code>val mine = Vendor.custom("acme", "Acme-70B", skills = mapOf(Skill.CODE to 8, Skill.WRITE to 6))
+member(mine, Ports.openAiCompatible("Acme", "https://llm.acme.internal/v1", key, "acme-70b"))</code></pre>
+    <p>Live performance (the <code>Scoreboard</code>) corrects the priors as the job runs, and one scoreboard can be shared between teams to carry what it learned.</p>
+  </section>
+
+  <section id="layout">
+    <h2>Project layout</h2>
+<pre><code>ensemble/        the library — Ensemble, Conductor, Company, CrewDesk,
+                 Board/Dispatch, aegis, tools, ports, sim
+samples/cli      run a team from the terminal, with a live view
+samples/bench    the orchestration benchmark and the SVGs in the README
+docs/            architecture, benchmark results</code></pre>
+  </section>
+
+  <section id="origin">
+    <h2>Where it came from</h2>
+    <p>Ensemble is the engine of <a href="/hjtk/">HJTK</a>, an Android app that runs teams of web and API models on a phone. It was split out so any Kotlin program can use it, and its prompts were rewritten in English with automatic output language.</p>
+    <p>Roadmap: streaming replies to the stage view, cost-aware dispatch (price per token as a bid term), structured-output modes where the vendor supports JSON schemas, and Maven Central publishing.</p>
+    <p>Issues and pull requests are welcome; <a href="https://github.com/heok0308hth-glitch/ensemble/blob/main/CONTRIBUTING.md">CONTRIBUTING.md</a> explains how to run the tests, the benchmark and the demo, and security reports go through <a href="https://github.com/heok0308hth-glitch/ensemble/blob/main/SECURITY.md">SECURITY.md</a>.</p>
+  </section>
+
+  <footer>
+    <span>© 2026 Taehyeok Heo · MIT License</span>
+    <span><a href="/">Hub</a> · <a href="/hjtk/">HJTK</a> · <a href="https://github.com/heok0308hth-glitch/ensemble">GitHub</a></span>
+  </footer>
+
+</div>
+</body>
+</html>
