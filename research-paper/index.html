@@ -275,7 +275,7 @@
 
   <header class="intro">
     <h1>Research_paper</h1>
-    <p class="role">Seven solo-authored papers<span class="sep">·</span>136 typeset pages<span class="sep">·</span>drafts, not peer reviewed<span class="sep">·</span>free PDFs</p>
+    <p class="role">Seven solo-authored papers<span class="sep">·</span>143 typeset pages<span class="sep">·</span>drafts, not peer reviewed<span class="sep">·</span>free PDFs</p>
     <p class="lede">An archive of seven research papers written by one author, each taking a question small enough to <strong>answer exactly</strong>: compute the problem at a size where the answer is provable, attach material that lets someone else re-run the check, and write down the claims the computation took back.</p>
     <p>The subjects run from repairing a model that was damaged after deployment and a priced search under a lie budget, through a Ramsey lower bound and the arithmetic of low-precision training, to three papers on how a running model is adapted and served: one that turns an inference pass into a learning step, one that prices the two sides of the output head, and one on where a compressed KV cache actually does its damage. Every paper is a typeset PDF; most also carry their source text and figures, and four of the seven ship code that re-checks their numbers.</p>
     <div class="btnrow">
@@ -294,7 +294,7 @@
       <dt>Author</dt>
       <dd>Taehyeok Heo — sole author on all seven.</dd>
       <dt>Papers</dt>
-      <dd>7 · 136 typeset pages · first draft 2026-11-13, latest 2026-12-13.</dd>
+      <dd>7 · 143 typeset pages · first draft 2026-11-13, latest 2026-12-13.</dd>
       <dt>Fields</dt>
       <dd>Model repair, combinatorial search, Ramsey theory, low-precision numerical algorithms, on-device learning, low-rank adaptation, KV-cache compression.</dd>
       <dt>Each paper</dt>
@@ -357,7 +357,7 @@
         <div>
           <p class="paper-title"><a href="https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/17-precision-budgeted-polynomial-iterations/paper.pdf">Low-Precision Polar Iterations for Muon: A Proven Subspace Floor and a Calibrated Sensitivity Law</a></p>
           <p class="paper-desc">What polynomial iterations to the polar factor — Newton–Schulz and the minimax steps behind Muon — cost when the iterates are stored low. An exact odd step leaves the polar factor unchanged, so the subspace error is created by rounding and the share committed by the input cast is never removed; the first-order bound is ‖E‖₂/ℓ for square matrices and √2‖E‖₂/ℓ for rectangular ones, and the square constant does not extend to rectangular matrices. The calibrated law err ≈ E<sub>K</sub> + c·u·S̄(K) with c = 0.142 stays within 1.6× on 192 synthetic conditions and moves up to 2.2× with the emulated arithmetic; inside a CPU emulation of storage rounding it yields three rules — raise the safety factor to 1.035 at E5M2, stop at K = 4–5, and clamp the iterate to its design window, which keeps every run alive where the coarsest unclamped runs collapse (final loss 2.20 against 3.41).</p>
-          <div class="tags"><span class="field">Algorithms</span><span class="pages">33 pp</span><span class="dot">·</span><span>2026-12-01</span><span class="dot">·</span><a href="https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/17-precision-budgeted-polynomial-iterations/paper.pdf">PDF (double-blind copy)</a><a href="https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/17-precision-budgeted-polynomial-iterations/paper/main.tex">Source</a><a href="https://github.com/heok0308hth-glitch/Research_paper/tree/main/papers/17-precision-budgeted-polynomial-iterations/reproduce">Reproduce</a></div>
+          <div class="tags"><span class="field">Algorithms</span><span class="pages">40 pp</span><span class="dot">·</span><span>2026-12-01</span><span class="dot">·</span><a href="https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/17-precision-budgeted-polynomial-iterations/paper.pdf">PDF</a><a href="https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/17-precision-budgeted-polynomial-iterations/paper/main.tex">Source</a><a href="https://github.com/heok0308hth-glitch/Research_paper/tree/main/papers/17-precision-budgeted-polynomial-iterations/reproduce">Reproduce</a></div>
         </div>
       </li>
       <li id="p18">
@@ -365,7 +365,7 @@
         <div>
           <p class="paper-title"><a href="https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/18-inference-piggyback-learning/paper.pdf">Inference-Piggybacked Zeroth-Order Adaptation with Fused Head Streaming: One ordinary inference pass as one learning step</a></p>
           <p class="paper-desc">On a device the cost of learning is not arithmetic but the off-chip round trip, so the paper reuses the pass that answers the user as the learning step: the backbone runs once with its normal weights, the last hidden state stays in cache, and a ghost branch perturbs only an SRAM-resident socket M = AB inside the same fused head pass. At M = 0 the output difference is exactly 0.0 in all four domains; the variance law E‖ĝ<sub>k</sub>‖² = ‖g‖²(1+(P−1)/k) matches measurement within 4%, and four streams learn (LLM 0.656 → 0.864, 99% of the same-tab backprop ceiling; distilgpt2 cross-entropy 2.641 → 2.177, against 5.189 out of distribution). A C kernel measurement corrects the cost model: the fused head is 1.98× inference alone, 5.7–11.4% of the whole.</p>
-          <div class="tags"><span class="field">On-device learning</span><span class="pages">37 pp</span><span class="dot">·</span><span>2026-12-06</span><span class="dot">·</span><a href="https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/18-inference-piggyback-learning/paper.pdf">PDF</a><a href="https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/18-inference-piggyback-learning/paper.md">Source</a><a href="https://github.com/heok0308hth-glitch/Research_paper/tree/main/papers/18-inference-piggyback-learning/reproduce">Reproduce</a></div>
+          <div class="tags"><span class="field">On-device learning</span><span class="pages">42 pp</span><span class="dot">·</span><span>2026-12-06</span><span class="dot">·</span><a href="https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/18-inference-piggyback-learning/paper.pdf">PDF</a><a href="https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/18-inference-piggyback-learning/paper.md">Source</a><a href="https://github.com/heok0308hth-glitch/Research_paper/tree/main/papers/18-inference-piggyback-learning/reproduce">Reproduce</a></div>
         </div>
       </li>
       <li id="p19">
@@ -402,7 +402,7 @@
         <tr><td>KV-cache compression</td><td>1</td><td>20</td></tr>
       </tbody>
     </table>
-    <p>Three of the seven — 02, 03 and 17 — are mathematics and the arithmetic of computing it: a search game solved exactly, a graph that moves a Ramsey bound, the rounding error of an optimiser step. The other four take a model that is already running — 00 after it has been damaged, 18 on the device that serves it, 19 at its output head — and one takes it apart — 20 inside its cache — and ask what an exact small measurement can still say about it.</p>
+    <p>Three of the seven — 02, 03 and 17 — are mathematics and the arithmetic of computing it: a search game solved exactly, a graph that moves a Ramsey bound, the rounding error of an optimiser step. The other four work on a model that is already running: 00 repairs one that has been damaged, 18 adapts it on the device that serves it, 19 changes what it learns at the output head, and 20 takes apart its cache. Each asks the same question — what can an exact small measurement still say about a system this large?</p>
   </section>
 
   <section id="layout">
