@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Taehyeok Heo (허태혁) — Research, Papers and Projects</title>
-<meta name="description" content="Taehyeok Heo (허태혁) — student. Seven solo-authored research papers — repairing a model without retraining, priced search with lies, a Ramsey lower bound, low-precision Muon iterations, zeroth-order adaptation on the device, the softmax as an exact gradient, and where KV-cache damage lives — each with a PDF and reproduction material, plus open-source projects in Kotlin and on-device speech.">
+<meta name="description" content="Taehyeok Heo (허태혁) — student. Six solo-authored research papers — repairing a model without retraining, a Ramsey lower bound, low-precision Muon iterations, zeroth-order adaptation on the device, the softmax as an exact gradient, and where KV-cache damage lives — each with a PDF and reproduction material, plus open-source projects in Kotlin and on-device speech.">
 <meta name="author" content="Taehyeok Heo">
 <meta name="robots" content="index, follow">
 <meta name="google-site-verification" content="IFu1eRdiUotFeX_yeVG3ScBO2Q77pW7yO70EhBMUq7g" />
@@ -12,12 +12,12 @@
 <meta property="og:type" content="profile">
 <meta property="og:site_name" content="Taehyeok Heo">
 <meta property="og:title" content="Taehyeok Heo (허태혁) — Research, Papers and Projects">
-<meta property="og:description" content="Seven solo-authored research papers with PDFs and reproduction material, and open-source projects — model repair, combinatorial search, Ramsey bounds, low-precision algorithms, on-device learning, low-rank adapters, KV caches.">
+<meta property="og:description" content="Six solo-authored research papers with PDFs and reproduction material, and open-source projects — model repair, Ramsey bounds, low-precision algorithms, on-device learning, low-rank adapters, KV caches.">
 <meta property="og:url" content="https://heok0308hth-glitch.github.io/">
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Taehyeok Heo (허태혁) — Research, Papers and Projects">
-<meta name="twitter:description" content="Seven solo-authored research papers with PDFs and reproduction certificates, and open-source projects.">
+<meta name="twitter:description" content="Six solo-authored research papers with PDFs and reproduction certificates, and open-source projects.">
 <style>
   :root {
     --bg: #ffffff;
@@ -178,8 +178,8 @@
       "alternateName": "허태혁",
       "url": "https://heok0308hth-glitch.github.io/",
       "jobTitle": "Student",
-      "description": "Student working on discrete mathematics, algorithms, and the theory of AI systems. Seven solo-authored research papers with PDFs and reproduction certificates.",
-      "knowsAbout": ["Model repair", "Combinatorial search", "Ramsey theory", "Low-precision numerical algorithms", "Theory of machine learning", "On-device learning", "Low-rank adaptation", "KV-cache compression", "Android development"],
+      "description": "Student working on discrete mathematics, algorithms, and the theory of AI systems. Six solo-authored research papers with PDFs and reproduction certificates.",
+      "knowsAbout": ["Model repair", "Ramsey theory", "Low-precision numerical algorithms", "Theory of machine learning", "On-device learning", "Low-rank adaptation", "KV-cache compression", "Android development"],
       "sameAs": [
         "https://github.com/heok0308hth-glitch",
         "https://github.com/heok0308hth-glitch/Research_paper",
@@ -198,7 +198,7 @@
           "item": {
             "@type": "SoftwareSourceCode",
             "name": "Research_paper",
-            "description": "Seven solo-authored research papers with full PDFs and reproduction certificates.",
+            "description": "Six solo-authored research papers with full PDFs and reproduction certificates.",
             "codeRepository": "https://github.com/heok0308hth-glitch/Research_paper",
             "url": "https://heok0308hth-glitch.github.io/research-paper/",
             "programmingLanguage": "Python",
@@ -250,15 +250,14 @@
       "@type": "ItemList",
       "name": "Research papers",
       "itemListOrder": "https://schema.org/ItemListOrderAscending",
-      "numberOfItems": 7,
+      "numberOfItems": 6,
       "itemListElement": [
         { "@type": "ListItem", "position": 1, "item": { "@type": "ScholarlyArticle", "name": "Homeostasis Without Backprop: A Wound Ledger for Self-Healing Language Models", "description": "A deployed model damaged after deployment is normally repaired by retraining, which needs the original weights, labelled data and a backward pass; this paper asks what is left when all three are gone. The wound read in the weights' own singular basis predicts how much a repair will recover, repair splits into three strata, and the paper withdraws its own earlier claim that KV-cache damage compounds.", "url": "https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/00-homeostasis-without-backprop/paper.pdf", "author": { "@id": "https://heok0308hth-glitch.github.io/#person" }, "about": "Model repair", "datePublished": "2026-12-14" } },
-        { "@type": "ListItem", "position": 2, "item": { "@type": "ScholarlyArticle", "name": "Costly Questions, Lying Answers: Exact Computation and Its Limits for Priced q-ary Search with an Adversarial Lie Budget", "description": "Exact computation and its limits for search with priced questions of chosen arity and an adversarial lie budget; proves c*·log₂n ≤ C(n,0,p) ≤ c*·log₂n + p_max and shows the cost-per-bit law collapsing once lies are present.", "url": "https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/02-costly-questions-lying-answers/paper.pdf", "author": { "@id": "https://heok0308hth-glitch.github.io/#person" }, "about": "Combinatorial search", "datePublished": "2026-11-21" } },
-        { "@type": "ListItem", "position": 3, "item": { "@type": "ScholarlyArticle", "name": "A new lower bound R(5,24) ≥ 565 from two-block cyclotomic graphs", "description": "A 564-vertex witness with clique number 4 and independence number 23 raises the lower bound to R(5,24) ≥ 565, proved by exact branch-and-bound over seven maximum-clique instances and backed by a certificate.", "url": "https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/03-ramsey-R5-24/R5_24_paper.pdf", "author": { "@id": "https://heok0308hth-glitch.github.io/#person" }, "about": "Ramsey theory", "datePublished": "2026-11-13" } },
-        { "@type": "ListItem", "position": 4, "item": { "@type": "ScholarlyArticle", "name": "Low-Precision Polar Iterations for Muon: A Proven Subspace Floor and a Calibrated Sensitivity Law", "description": "What low-precision storage does to the polynomial iterations that approximate Muon's polar factor, separating what is proved (the subspace error is created by rounding, bounded by the rounding perturbation over the smallest singular value) from what is calibrated (err ≈ E_K + c·u·S(K), c = 0.142, within 1.6× on 192 synthetic conditions).", "url": "https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/17-precision-budgeted-polynomial-iterations/paper.pdf", "author": { "@id": "https://heok0308hth-glitch.github.io/#person" }, "about": "Algorithms", "datePublished": "2026-12-01" } },
-        { "@type": "ListItem", "position": 5, "item": { "@type": "ScholarlyArticle", "name": "Inference-Piggybacked Zeroth-Order Adaptation with Fused Head Streaming: One ordinary inference pass as one learning step", "description": "Turns the pass that answers the user into the learning step: a ghost branch perturbs only an SRAM-resident socket inside the same fused head stream, at zero extra DRAM and 0.04–4.6% extra compute, with a closed-form bias and a variance law that predict the measurements.", "url": "https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/18-inference-piggyback-learning/paper.pdf", "author": { "@id": "https://heok0308hth-glitch.github.io/#person" }, "about": "On-device learning", "datePublished": "2026-12-06" } },
-        { "@type": "ListItem", "position": 6, "item": { "@type": "ScholarlyArticle", "name": "The Softmax Is the Gradient: Two Sockets and Two Prices on Either Side of the Head", "description": "A vocabulary-side rank-r adapter has an exact gradient for 3r/d of one head pass with no backward pass and no second read of the head, while the same adapter in the residual stream needs the head's transpose; the free gradient recovers 52–59% of full-backprop LoRA's held-out gain at a fraction of the memory, and which placement wins is a property of size and stream rather than of parameter count.", "url": "https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/19-halo-softmax-gradient/paper.pdf", "author": { "@id": "https://heok0308hth-glitch.github.io/#person" }, "about": "Low-rank adaptation", "datePublished": "2026-12-14" } },
-        { "@type": "ListItem", "position": 7, "item": { "@type": "ScholarlyArticle", "name": "Where the Damage Lives: Two Axes, Two Rates, and a Band", "description": "A KV-cache budget has two damage axes that live at different depths and read only at their own compression rates; a fixed two-rate allocation beats SnapKV at equal slots, and with depth the address becomes a band.", "url": "https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/20-kv-budget-dual-diagnosis/paper.pdf", "author": { "@id": "https://heok0308hth-glitch.github.io/#person" }, "about": "KV-cache compression", "datePublished": "2026-12-14" } }
+        { "@type": "ListItem", "position": 2, "item": { "@type": "ScholarlyArticle", "name": "A new lower bound R(5,24) ≥ 565 from two-block cyclotomic graphs", "description": "A 564-vertex witness with clique number 4 and independence number 23 raises the lower bound to R(5,24) ≥ 565, proved by exact branch-and-bound over seven maximum-clique instances and backed by a certificate.", "url": "https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/03-ramsey-R5-24/R5_24_paper.pdf", "author": { "@id": "https://heok0308hth-glitch.github.io/#person" }, "about": "Ramsey theory", "datePublished": "2026-11-13" } },
+        { "@type": "ListItem", "position": 3, "item": { "@type": "ScholarlyArticle", "name": "Low-Precision Polar Iterations for Muon: A Proven Subspace Floor and a Calibrated Sensitivity Law", "description": "What low-precision storage does to the polynomial iterations that approximate Muon's polar factor, separating what is proved (the subspace error is created by rounding, bounded by the rounding perturbation over the smallest singular value) from what is calibrated (err ≈ E_K + c·u·S(K), c = 0.142, within 1.6× on 192 synthetic conditions).", "url": "https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/17-precision-budgeted-polynomial-iterations/paper.pdf", "author": { "@id": "https://heok0308hth-glitch.github.io/#person" }, "about": "Algorithms", "datePublished": "2026-12-01" } },
+        { "@type": "ListItem", "position": 4, "item": { "@type": "ScholarlyArticle", "name": "Inference-Piggybacked Zeroth-Order Adaptation with Fused Head Streaming: One ordinary inference pass as one learning step", "description": "Turns the pass that answers the user into the learning step: a ghost branch perturbs only an SRAM-resident socket inside the same fused head stream, at zero extra DRAM and 0.04–4.6% extra compute, with a closed-form bias and a variance law that predict the measurements.", "url": "https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/18-inference-piggyback-learning/paper.pdf", "author": { "@id": "https://heok0308hth-glitch.github.io/#person" }, "about": "On-device learning", "datePublished": "2026-12-06" } },
+        { "@type": "ListItem", "position": 5, "item": { "@type": "ScholarlyArticle", "name": "The Softmax Is the Gradient: Two Sockets and Two Prices on Either Side of the Head", "description": "A vocabulary-side rank-r adapter has an exact gradient for 3r/d of one head pass with no backward pass and no second read of the head, while the same adapter in the residual stream needs the head's transpose; the free gradient recovers 52–59% of full-backprop LoRA's held-out gain at a fraction of the memory, and which placement wins is a property of size and stream rather than of parameter count.", "url": "https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/19-halo-softmax-gradient/paper.pdf", "author": { "@id": "https://heok0308hth-glitch.github.io/#person" }, "about": "Low-rank adaptation", "datePublished": "2026-12-14" } },
+        { "@type": "ListItem", "position": 6, "item": { "@type": "ScholarlyArticle", "name": "Where the Damage Lives: Two Axes, Two Rates, and a Band", "description": "A KV-cache budget has two damage axes that live at different depths and read only at their own compression rates; a fixed two-rate allocation beats SnapKV at equal slots, and with depth the address becomes a band.", "url": "https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/20-kv-budget-dual-diagnosis/paper.pdf", "author": { "@id": "https://heok0308hth-glitch.github.io/#person" }, "about": "KV-cache compression", "datePublished": "2026-12-14" } }
       ]
     }
   ]
@@ -271,7 +270,7 @@
   <header class="intro">
     <h1>Taehyeok Heo <span class="ko">허태혁</span></h1>
     <p class="role">Student<span class="sep">·</span>Discrete mathematics, algorithms, and the theory of AI systems</p>
-    <p>I write small, exact papers: compute the problem at a size where the answer is provable, attach a certificate that anyone can re-run, and keep the claims the computation took back in the text. Seven of them are public, each with a typeset PDF and its reproduction material.</p>
+    <p>I write small, exact papers: compute the problem at a size where the answer is provable, attach a certificate that anyone can re-run, and keep the claims the computation took back in the text. Six of them are public, each with a typeset PDF and its reproduction material.</p>
     <p>Alongside the papers I build Android software — an assistant that conducts several language models as one team, and an on-device Korean speech engine that needs no cloud.</p>
     <div class="links">
       <a href="https://github.com/heok0308hth-glitch">GitHub</a>
@@ -288,7 +287,7 @@
     <div class="project">
       <h3><a href="/research-paper/">Research_paper</a></h3>
       <span class="meta">Python</span>
-      <p>Seven solo-authored research papers with full PDFs, figure sets and reproduction material — repairing a model without retraining, priced search with lies, a Ramsey lower bound, low-precision Muon, zeroth-order adaptation on the device, the two sides of the output head, and where KV-cache damage lives. <a href="https://github.com/heok0308hth-glitch/Research_paper">Source</a></p>
+      <p>Six solo-authored research papers with full PDFs, figure sets and reproduction material — repairing a model without retraining, a Ramsey lower bound, low-precision Muon, zeroth-order adaptation on the device, the two sides of the output head, and where KV-cache damage lives. <a href="https://github.com/heok0308hth-glitch/Research_paper">Source</a></p>
     </div>
 
     <div class="project">
@@ -321,14 +320,6 @@
           <p class="paper-title">Homeostasis Without Backprop: A Wound Ledger for Self-Healing Language Models</p>
           <p class="paper-desc">A model damaged after deployment — by a low-bit kernel, a bad checkpoint or a broken layer — is normally repaired by retraining, which needs the original weights, labelled data and a backward pass. This paper asks what is left when all three are gone, and answers with one measurement: write the damage as E = W̃ − W and read it in W's own singular basis. The diagonal part is a handful of numbers, the top-left block is all any rank-k blueprint can reach, and that reachable fraction predicts the recovery a repair will get before it is run (r = 0.924 over 84 single-matrix repairs). Repair splits into three strata — 9,984 certified normalisation floats per family that restore the setpoint exactly, a rank-k blueprint that recovers 0.069 of W4A4's loss, and a patch that recovers 0.212 ± 0.037 once it is fitted on the 12 training windows the appendix describes (an earlier near-zero score was a 6-window training budget, traced and re-measured). Online, over five streams per model, the setpoint with a CUSUM gate takes distilgpt2 from 8.74 nats unhealed to 4.62, and 4.10 once the cache is flushed, against a healthy 3.04. Scoring the same five streams without a cache shows the drift is mostly the cache's: the paired difference is 0.63 ± 0.43 nats, positive in 5 of 5 streams, sign test p = 0.062.</p>
           <div class="tags"><span class="field">Model repair</span><span class="pages">11 pp</span><span class="dot">·</span><a href="https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/00-homeostasis-without-backprop/paper.pdf">PDF</a><a href="https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/00-homeostasis-without-backprop/paper/paper.tex">Source</a><a href="https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/00-homeostasis-without-backprop/verify_numbers_v5.py">Check</a></div>
-        </div>
-      </li>
-      <li id="p2">
-        <span class="num">02</span>
-        <div>
-          <p class="paper-title">Costly Questions, Lying Answers: Exact Computation and Its Limits for Priced q-ary Search with an Adversarial Lie Budget</p>
-          <p class="paper-desc">Identifies one of n items when a question of arity k costs p_k, a responder may lie at most e times in total, and the worst-case total cost is to be minimised — a model that contains Rényi–Ulam search with lies and group testing as its two ends. An exact dynamic program over the multiset of per-candidate lie counts is certified by re-simulating every optimal strategy and cross-checked with a dual budget recursion; six deliberately injected bugs measure the detection power of that stack, four caught by all three checks, one partially and one not at all because it is behaviourally identical. The paper proves the sandwich c*·log₂n ≤ C(n,0,p) ≤ c*·log₂n + p_max with c* = min_k p_k/log₂k, then measures where that law dies: at n = 20 with e = 1 the bound reads 4.32 against a certified optimum of 7.58, one-sided lies buy about 20% (n = 64, e = 1: 10 → 8), and playing for fewest questions under real prices costs up to 27% more.</p>
-          <div class="tags"><span class="field">Combinatorial search</span><span class="pages">16 pp</span><span class="dot">·</span><a href="https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/02-costly-questions-lying-answers/paper.pdf">PDF</a><a href="https://github.com/heok0308hth-glitch/Research_paper/blob/main/papers/02-costly-questions-lying-answers/paper.md">Source</a></div>
         </div>
       </li>
       <li id="p3">
