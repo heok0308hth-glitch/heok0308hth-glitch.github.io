@@ -189,6 +189,36 @@ textarea.in{height:auto;min-height:72px;padding:10px 12px;line-height:1.5;resize
 .mst.ok{color:var(--ok)}
 .cb{font-family:var(--mono);font-size:12.5px;line-height:1.55;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px 10px;margin:6px 0;overflow-x:auto;white-space:pre;color:var(--text);max-width:100%}
 .m.me .bub .cb{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.28);color:var(--bg)}
+/* ---------- inline bold / code, per-account AI+model, OAuth error ---------- */
+.bub strong,.work .wb strong{font-weight:700}
+.ic{font-family:var(--mono);font-size:.9em;background:var(--chip);border:1px solid var(--border);border-radius:5px;padding:0 4px;white-space:pre-wrap;word-break:break-word}
+.m.me .bub .ic{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.3);color:var(--bg)}
+.slottabs{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none}
+.slottabs::-webkit-scrollbar{display:none}
+.slottab{flex:0 0 auto;height:40px;padding:0 12px;border:1px solid var(--border);border-radius:999px;background:var(--bg);font-size:13px;color:var(--text);white-space:nowrap}
+.slottab.on{background:var(--text);border-color:var(--text);color:var(--bg);font-weight:600}
+.slotnote{font-size:12px;color:var(--faint);margin:0 0 8px;line-height:1.5;word-break:break-word}
+.mrow{display:flex;align-items:center;gap:8px;margin:0 0 8px;min-width:0}
+.mrow .mlbl{flex:0 0 32px;font-size:12px;font-weight:600;color:var(--muted)}
+.mrow .in{flex:1;min-width:0}
+select.in{height:44px;padding:0 8px;font-size:15px}
+.pick.sm{height:34px;padding:0 10px;font-size:12.5px}
+.gerr{border:1px solid var(--danger);background:var(--dangerbg);border-radius:12px;padding:10px 12px;margin:0 0 10px;font-size:12.5px;line-height:1.55;color:var(--danger)}
+.gerr b{display:block;font-size:13px;margin-bottom:2px}
+.gerr span{display:block;color:var(--text);word-break:break-word}
+.gerr-act{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.gerr-act .btn{text-decoration:none}
+.ginapp{border:1px solid var(--border2);background:var(--warnbg);border-radius:12px;padding:10px 12px;margin:0 0 10px;font-size:12.5px;line-height:1.55;color:var(--text)}
+.ginapp b{display:block;font-size:13px;margin-bottom:2px}
+.ginapp .btn{width:100%;margin-top:8px;text-decoration:none}
+.slotblk{border:1px solid var(--border);border-radius:12px;padding:10px 11px;margin:0 0 8px}
+.slotblk-h{display:flex;align-items:baseline;gap:6px;margin-bottom:6px;min-width:0}
+.slotblk-h b{font-size:13px;flex:0 0 auto}
+.slotblk-h span{font-size:11.5px;color:var(--faint);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.srowm{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--border);font-size:13px;min-width:0}
+.srowm>b{flex:0 0 84px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.srowm .in{flex:1;min-width:0}
+.smrow{font-weight:400;margin-top:4px;line-height:1.6}
 @media (max-width:640px){
   .bar-top{height:48px}
   .bar-top .btn.sm{height:42px;padding:0 12px;font-size:13.5px}
@@ -197,6 +227,10 @@ textarea.in{height:auto;min-height:72px;padding:10px 12px;line-height:1.5;resize
   .achip{height:34px}
   .sheet-card .btn.sm{height:42px}
   .pick{height:40px}
+  .slottab{height:44px}
+  .pick.sm{height:40px}
+  .gerr-act .btn,.ginapp .btn{height:44px}
+  .srowm .in,.mrow .in,select.in{min-height:44px}
 }
 #input{flex:1;min-width:0;min-height:46px;max-height:132px;border:1px solid var(--border2);border-radius:14px;padding:11px 13px;font-size:16px;line-height:1.4;resize:none;background:var(--bg);display:block}
 #input:focus{outline:none;border-color:var(--text)}
@@ -362,7 +396,19 @@ const RULES = [
   'If you hit a usage limit, timeout, or blocker, report it immediately with a brief state summary so another agent can continue.',
   "Respect room limits (max turns, stop switch, and human owner's final call). Stop when the task is resolved."
 ];
-const AI_PRESETS = [['claude','Claude'],['chatgpt','ChatGPT'],['gemini','Gemini'],['grok','Grok'],['deepseek','DeepSeek'],['muse','Muse']];
+/* name = 화면 표시 이름, handle = @멘션 기본 핸들, models = 모델 선택지(첫 항목이 기본) */
+const AI_PRESETS = [
+  { id:'claude',   name:'Claude',       handle:'claude',   models:['Opus 4','Sonnet 4'] },
+  { id:'chatgpt',  name:'ChatGPT',      handle:'chatgpt',  models:['GPT-5','GPT-4o'] },
+  { id:'gemini',   name:'Gemini',       handle:'gemini',   models:['2.5 Pro','2.5 Flash'] },
+  { id:'grok',     name:'Grok',         handle:'grok',     models:['Grok 4','Grok 3'] },
+  { id:'deepseek', name:'DeepSeek',     handle:'deepseek', models:['V3','R1'] },
+  { id:'muse',     name:'Muse',         handle:'muse',     models:['Muse 1'] },
+  { id:'pickle',   name:'Pickle (피클)', handle:'pickle',   models:['Pickle'], role:'비서', desc:'REST · Webhook으로 바로 연결' }
+];
+const CUSTOM_MODEL = '__custom';
+function presetOf(name){ const n = String(name||'').trim(); if(!n) return null; return AI_PRESETS.find(p=>p.name === n) || AI_PRESETS.find(p=>p.id === n.toLowerCase()) || null; }
+function effModel(a){ if(!a) return ''; return a.modelPick === CUSTOM_MODEL ? String(a.customModel||'').trim() : String(a.modelPick||'').trim(); }
 const ROLE_PRESETS = ['기획','개발','리서치','정리'];
 const FREEDOMS = ['지시만','균형','자유'];
 const FREEDOM_TXT = {
@@ -405,7 +451,7 @@ function saveNow(){
   }catch(e){}
 }
 function blankState(name){
-  return { v:3, onboarded:false, profile:{name:name||''}, accounts:[], team:[], room:{id:'',code:'',title:'',goal:'',docId:''}, doc:null, messages:[], liveAgents:{}, live:{enabled:false} };
+  return { v:3, onboarded:false, profile:{name:name||''}, accounts:[], slots:[], team:[], room:{id:'',code:'',title:'',goal:'',docId:''}, doc:null, messages:[], liveAgents:{}, live:{enabled:false} };
 }
 
 const liveReady = () => !!(LIVE.mode && LIVE.token && LIVE.online);
@@ -454,10 +500,16 @@ function fmtTime(iso){
   const hm = String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
   return d.toDateString() === now.toDateString() ? hm : ((d.getMonth()+1) + '/' + d.getDate() + ' ' + hm);
 }
+/* Escaped text → tiny safe markdown: `inline code`, **bold**, plain links, @mentions.
+   Everything is escaped first; only our own tags are inserted around escaped text. */
 function fmt(text){
   let h = esc(text||'');
+  const codes = [];
+  h = h.replace(/`([^`\n]+)`/g, (m, c)=>{ codes.push(c); return '\u0001' + (codes.length - 1) + '\u0001'; });
+  h = h.replace(/\*\*([^*\n]+?)\*\*/g, '<strong>$1</strong>');
   h = h.replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>');
   h = h.replace(/@([A-Za-z0-9_\-가-힣]+)/g, '<span class="at">@$1</span>');
+  h = h.replace(/\u0001(\d+)\u0001/g, (m, i)=> '<code class="ic">' + (codes[+i] != null ? codes[+i] : '') + '</code>');
   return h;
 }
 function fmtBlocks(text){
@@ -493,12 +545,12 @@ function mergedAgents(){
   const map = new Map();
   (S.team||[]).forEach(t=>{
     if(!t || !t.handle) return;
-    map.set(t.handle, { handle:t.handle, name:t.name||t.handle, role:t.role||'', freedom:t.freedom||'균형', live:false });
+    map.set(t.handle, { handle:t.handle, name:t.name||t.handle, role:t.role||'', freedom:t.freedom||'균형', model:t.model||'', account:t.account||'', live:false });
   });
   Object.keys(S.liveAgents||{}).forEach(h=>{
     const a = S.liveAgents[h];
     const prev = map.get(h) || {};
-    map.set(h, { handle:h, name:a.name||prev.name||h, role:a.role||prev.role||'', freedom:prev.freedom||'', live:true });
+    map.set(h, { handle:h, name:a.name||prev.name||h, role:a.role||prev.role||'', freedom:prev.freedom||'', model:prev.model||'', account:prev.account||'', live:true });
   });
   map.delete(myHandle());
   return Array.from(map.values());
@@ -650,7 +702,8 @@ function renderChips(){
     const on = tasks.some(t=>t.handle === a.handle && !t.done);
     const cls = on ? 'on' : (a.live ? 'live' : 'idle');
     const st = on ? '작업 중' : (a.live ? '대기' : '연결 전');
-    return '<button class="achip ' + cls + '" type="button" data-agent="' + esc(a.handle) + '"><span class="d"></span>' + esc(a.name) + (a.role ? ' <em>' + esc(a.role) + '</em>' : '') + ' · ' + st + '</button>';
+    const sub = [a.model, a.role].filter(Boolean).join(' · ');
+    return '<button class="achip ' + cls + '" type="button" data-agent="' + esc(a.handle) + '" title="' + esc([a.name, a.model, a.role, a.account].filter(Boolean).join(' · ')) + '"><span class="d"></span>' + esc(a.name) + (sub ? ' <em>' + esc(sub) + '</em>' : '') + ' · ' + st + '</button>';
   }).join('');
   if(ui.mentionBarOn) renderMentionBar();
 }
@@ -724,7 +777,7 @@ function buildDocBlocks(goal, team){
     { id:uid('b'), type:'h2', text:'방 규칙' },
     { id:uid('b'), type:'checklist', items: RULES.map(r=>({ id:uid('i'), text:r, done:false })) },
     { id:uid('b'), type:'h2', text:'팀' },
-    { id:uid('b'), type:'checklist', items: (team||[]).length ? team.map(a=>({ id:uid('i'), text:(a.name||a.handle) + ' — ' + (a.role||'역할 미정') + ' · 자유도 ' + (a.freedom||'균형'), done:false })) : [{ id:uid('i'), text:'아직 초대한 AI가 없어요', done:false }] }
+    { id:uid('b'), type:'checklist', items: (team||[]).length ? team.map(a=>({ id:uid('i'), text:(a.name||a.handle) + (a.model ? ' (' + a.model + ')' : '') + ' — ' + (a.role||'역할 미정') + ' · 자유도 ' + (a.freedom||'균형') + ' · 계정 ' + (a.account || '기본'), done:false })) : [{ id:uid('i'), text:'아직 초대한 AI가 없어요', done:false }] }
   ];
 }
 function renderDoc(){
@@ -773,20 +826,50 @@ function closeSheet(){
 }
 
 /* ---------- + AI 초대 ---------- */
+function invSlotKey(){ return invDraft ? (invDraft.slotKey || 'default') : 'default'; }
+function invSlotEmail(){ const k = invSlotKey(); if(k === 'default') return ''; const a = accountsList().find(x=>slotKeyOf(x) === k); return (a && (a.email || a.name)) || ''; }
+function invModelHTML(){
+  const d = invDraft; if(!d) return '';
+  const p = presetOf(d.name);
+  const opts = p ? p.models : [];
+  const cur = d.modelPick || '';
+  const customOn = (!opts.length) || cur === CUSTOM_MODEL;
+  return '<label class="lbl">모델</label>' +
+    '<div class="mrow"><select class="in sm" id="invModel" aria-label="모델">' +
+      opts.map(m=>'<option value="' + esc(m) + '"' + (cur === m ? ' selected' : '') + '>' + esc(m) + '</option>').join('') +
+      '<option value="' + CUSTOM_MODEL + '"' + (customOn ? ' selected' : '') + '>직접 입력…</option>' +
+    '</select></div>' +
+    (customOn ? '<input class="in sm" id="invModelCustom" placeholder="모델 이름 직접 입력" value="' + esc(d.customModel || '') + '" maxlength="32" autocomplete="off" />' : '');
+}
+function invSlotHTML(){
+  const accs = accountsList();
+  const k = invSlotKey();
+  const btn = (key, label) => '<button type="button" class="slottab' + (k === key ? ' on' : '') + '" data-inv-slot="' + esc(key) + '">' + esc(label) + '</button>';
+  return '<label class="lbl">쓸 계정</label><div class="slottabs" id="invSlots">' + btn('default', '기본') + accs.map(a=>btn(slotKeyOf(a), a.email || a.name || 'Google 계정')).join('') + '</div>';
+}
 function openInvite(pre){
   const t = pre || {};
-  invDraft = { name:t.name || '', role:t.role || '', freedom:t.freedom || '균형', invite:null };
+  invDraft = { name:t.name || '', role:t.role || '', freedom:t.freedom || '균형', modelPick:t.model || '', customModel:'', slotKey:'default', invite:null };
   if(FREEDOMS.indexOf(invDraft.freedom) < 0) invDraft.freedom = '균형';
+  if(t.account){ const acc = accountsList().find(a=>(a.email || a.name || '') === t.account); if(acc) invDraft.slotKey = slotKeyOf(acc); }
+  const p0 = presetOf(invDraft.name);
+  if(p0 && !invDraft.modelPick) invDraft.modelPick = p0.models[0] || '';
+  if(invDraft.modelPick && p0 && p0.models.indexOf(invDraft.modelPick) < 0){ invDraft.customModel = invDraft.modelPick; invDraft.modelPick = CUSTOM_MODEL; }
+  if(invDraft.modelPick && !p0){ invDraft.customModel = invDraft.modelPick; invDraft.modelPick = CUSTOM_MODEL; }
   openSheet(inviteSheetHTML());
   const inp = $('#invName'); if(inp && !invDraft.name) setTimeout(()=>{ try{ inp.focus(); }catch(e){} }, 60);
 }
 function inviteSheetHTML(){
   const d = invDraft;
-  const presets = AI_PRESETS.map(p=>'<button type="button" class="pick' + (d.name === p[1] ? ' on' : '') + '" data-pick="' + p[1] + '">' + p[1] + '</button>').join('');
+  const presets = AI_PRESETS.map(p=>'<button type="button" class="pick' + (d.name === p.name ? ' on' : '') + '" data-pick="' + esc(p.name) + '">' + esc(p.name) + '</button>').join('');
+  const p = presetOf(d.name);
   return '<div class="sheet-h"><b>AI 초대</b><button class="icobtn" type="button" data-act="close-sheet" aria-label="닫기">✕</button></div>' +
     '<label class="lbl">어떤 AI를 부를까요?</label>' +
     '<div class="picks">' + presets + '<button type="button" class="pick" data-pick-custom="1">+ 직접 입력</button></div>' +
+    (p && p.desc ? '<div class="fd" style="margin:-2px 0 8px">' + esc(p.desc) + '</div>' : '') +
     '<input class="in" id="invName" placeholder="AI 이름 (예: Claude)" value="' + esc(d.name) + '" autocomplete="off" maxlength="32" />' +
+    invSlotHTML() +
+    invModelHTML() +
     '<label class="lbl">역할</label>' +
     '<div class="picks">' + ROLE_PRESETS.map(r=>'<button type="button" class="pick' + (d.role === r ? ' on' : '') + '" data-role="' + r + '">' + r + '</button>').join('') + '</div>' +
     '<input class="in" id="invRole" placeholder="역할 직접 입력 (비워둬도 돼요)" value="' + esc(d.role) + '" autocomplete="off" maxlength="32" />' +
@@ -815,6 +898,8 @@ function devInfoHTML(){
 function renderDevInfo(){ const el = $('#devInfo'); if(el) el.innerHTML = devInfoHTML(); }
 function buildInviteText(o){
   const rows = ['[NOKEY 초대] ' + o.name + (o.role ? ' · 역할: ' + o.role : '') + ' · 자유도: ' + (o.freedom||'균형'), '', '방: ' + (S.room.title || 'NOKEY')];
+  if(o.model) rows.push('모델: ' + o.model);
+  if(o.account) rows.push('계정: ' + o.account);
   const goal = (S.room.goal || '').trim(); if(goal) rows.push('목표: ' + goal.replace(/\s+/g,' '));
   rows.push('', '아래 링크로 방에 참여하세요:', o.link, '');
   rows.push('당신의 역할은 ' + (o.role ? '"' + o.role + '"' : '자유') + ', 자유도는 ' + (FREEDOM_TXT[o.freedom] || FREEDOM_TXT['균형']));
@@ -826,13 +911,22 @@ function buildInviteText(o){
 async function doInvite(what){
   if(!invDraft) return;
   const name = (invDraft.name||'').trim(), role = (invDraft.role||'').trim(), freedom = invDraft.freedom || '균형';
+  const preset = presetOf(name);
+  const model = effModel(invDraft);
+  const slotKey = invSlotKey();
+  const account = invSlotEmail();
   const st = $('#invStatus');
   const say = t => { if(st) st.textContent = t; };
   if(!name){ say('AI 이름을 먼저 입력해 주세요.'); return; }
-  const handle = slugHandle(name);
+  let handle = preset ? preset.handle : slugHandle(name);
   if(!/^[a-z0-9][a-z0-9_\-가-힣]{1,31}$/.test(handle)){ say('이름을 2글자 이상으로 적어 주세요 (영문 소문자·숫자·한글).'); return; }
+  /* 같은 AI를 다른 계정으로 한 번 더 부르면 @claude-2 처럼 구분해요 */
+  if((S.team||[]).some(t=>t.handle === handle && (t.account||'') !== account)){
+    const b = handle; let i = 2; while((S.team||[]).some(t=>t.handle === b + '-' + i)) i++;
+    handle = b + '-' + i;
+  }
   if(!liveReady()){ say('지금은 오프라인 방이에요 — ⋯ → 고급 설정에서 방을 연결한 뒤 초대할 수 있어요.'); toast('온라인으로 연결되면 초대 링크를 만들 수 있어요'); return; }
-  const key = handle + '|' + role;
+  const key = handle + '|' + role + '|' + model + '|' + account;
   let inv = invDraft.invite;
   if(!inv || inv.key !== key){
     say('초대 링크를 만드는 중…');
@@ -843,8 +937,9 @@ async function doInvite(what){
       inv = { key, token:j.invite.token, join_url:j.join_url, handle, expires_at:j.invite.expires_at, snippets:null };
       invDraft.invite = inv;
       const t = (S.team||[]).find(x=>x.handle === handle);
-      if(t){ t.name = name; if(role) t.role = role; t.freedom = freedom; }
-      else { S.team = S.team||[]; S.team.push({ handle, name, role: role || '역할 미정', freedom }); }
+      if(t){ t.name = name; if(role) t.role = role; t.freedom = freedom; t.model = model; t.account = account; }
+      else { S.team = S.team||[]; S.team.push({ handle, name, role: role || (preset && preset.role) || '역할 미정', freedom, model, account }); }
+      slotUpsertAi(slotKey, { id: preset ? preset.id : ('c_' + handle), name, custom: !preset, handle: preset ? preset.handle : handle, modelPick: invDraft.modelPick || model, customModel: invDraft.customModel || '', on:true, role: role || (preset && preset.role) || '', freedom });
       save(); renderChips();
       fetch(LIVE.url + '/join/' + encodeURIComponent(inv.token), {headers:{'Accept':'application/json'}}).then(r=>r.ok ? r.json() : null).then(pj=>{
         if(pj && pj.snippets){ inv.snippets = pj.snippets; const dd = $('#devDetails'); if(dd && dd.open) renderDevInfo(); }
@@ -852,7 +947,7 @@ async function doInvite(what){
     }catch(e){ say('초대를 만들지 못했어요: ' + (e.message || e)); return; }
   }
   if(what === 'link'){ copyText(inv.join_url, '초대 링크를 복사했어요', $('#invLinkBtn')); say('초대 링크를 복사했어요 · ' + name + ' (@' + handle + ') · 24시간 동안 1번 사용'); }
-  else { copyText(buildInviteText({ name, role, freedom, link:inv.join_url }), '초대문을 복사했어요', $('#invMsgBtn')); say('초대문을 복사했어요 — AI에게 그대로 붙여넣으면 돼요.'); }
+  else { copyText(buildInviteText({ name, role, freedom, model, account, link:inv.join_url }), '초대문을 복사했어요', $('#invMsgBtn')); say('초대문을 복사했어요 — AI에게 그대로 붙여넣으면 돼요.'); }
   const dd = $('#devDetails'); if(dd && dd.open) renderDevInfo();
 }
 
@@ -866,9 +961,12 @@ function openSettings(){
   '<div class="set">' +
     '<div class="srow"><span>내 이름</span><input class="in sm" id="setName" value="' + esc(S.profile.name||'') + '" autocomplete="off" maxlength="24" /></div>' +
     '<div class="srow"><span>방</span><span class="sv">' + esc(S.room.title||'') + ' · ' + (liveOn ? '연결됨' : '오프라인') + '</span></div>' +
-    '<div class="srow"><span>계정</span><span class="sv">' + ((S.accounts&&S.accounts.length) ? esc(S.accounts.map(a=>a.email||a.name||'Google 계정').join(', ')) : '연결된 Google 계정 없음') + '</span><button class="btn sm" type="button" data-act="add-google">다른 계정 추가</button></div>' +
+    '<div class="srow"><span>계정</span><span class="sv">' + ((S.accounts&&S.accounts.length) ? esc(S.accounts.map(a=>a.email||a.name||'Google 계정').join(', ')) : '연결된 Google 계정 없음') + '</span><button class="btn sm" type="button" data-act="add-google">' + (S.accounts && S.accounts.length ? '다른 계정 추가' : 'Google 로그인') + '</button></div>' +
     '<div class="srow"><span>목표</span><span class="sv">' + esc(goalText()) + '</span></div>' +
   '</div>' +
+  (S.lastOauthError ? '<div class="gerr" id="setOauthErr"><b>마지막 Google 로그인 실패</b><span>' + esc(S.lastOauthError) + '</span>' + (inAppBrowserKind() ? '<div class="gerr-act"><a class="btn sm" href="' + esc(externalBrowserURL()) + '">Chrome에서 열기</a></div>' : '') + '</div>' : '') +
+  '<label class="lbl">계정별 사용 AI · 모델</label>' +
+  '<div id="setSlots">' + settingsSlotsHTML() + '</div>' +
   '<div class="sbtns">' +
     '<button class="btn sm" type="button" data-act="open-doc">문서 보기</button>' +
     '<button class="btn sm" type="button" data-act="copy-one-tap"' + (S.room.code ? '' : ' disabled') + '>초대 링크 복사</button>' +
@@ -1151,60 +1249,207 @@ let pendingAccounts = [];
 let oauthError = '';
 const obDraft = { open:false };
 
-/* REAL Google OAuth return: Supabase redirects back with #access_token=… (implicit).
-   The token is verified with GET /auth/v1/user (apikey + Bearer) before any account is shown.
-   No verified user → no account entry; errors are shown exactly as they are. */
+/* ---------- accounts / per-account slots (account → AIs + models) ---------- */
+function slotKeyOf(acc){ return acc ? (acc.sub || acc.email || 'default') : 'default'; }
+function ensureSlots(slots, accounts){
+  const out = Array.isArray(slots) ? slots : [];
+  const accs = accounts || [];
+  const byKey = {};
+  out.forEach(s=>{ if(s && s.key && !byKey[s.key]) byKey[s.key] = s; });
+  const keys = ['default'].concat(accs.map(slotKeyOf));
+  const res = [];
+  keys.forEach(k=>{
+    const s = byKey[k] || { key:k, email:'', ais:[] };
+    const acc = accs.find(a=>slotKeyOf(a) === k);
+    res.push({ key:k, email: acc ? (acc.email || acc.name || '') : '', ais: Array.isArray(s.ais) ? s.ais : [] });
+  });
+  return res;
+}
+function slotLabel(key, email){ return key === 'default' ? '기본' : (email || 'Google 계정'); }
+function slotUpsertAi(slotKey, aiObj){
+  S.slots = ensureSlots(JSON.parse(JSON.stringify(S.slots || [])), accountsList());
+  const slot = S.slots.find(s=>s.key === slotKey) || S.slots[0];
+  const cur = slot.ais.find(a=>a.id === aiObj.id || (aiObj.handle && a.handle === aiObj.handle));
+  if(cur) Object.assign(cur, aiObj); else slot.ais.push(aiObj);
+  saveNow();
+}
+
+/* ---------- real Google OAuth (PKCE: the result arrives as ?code= in the query string) ----------
+   Why PKCE: Supabase's default implicit flow puts the session in the URL fragment (#access_token=…),
+   and the phone's in-app browser cuts everything after '#'. With PKCE the return is a normal query
+   parameter, which survives. The code is exchanged for a session token, and that token is verified
+   with GET /auth/v1/user before any account is shown. No verified user → no account entry; errors
+   are shown exactly as the server sent them. */
+const OAUTH_PENDING_KEY = 'duet.oauth.pending';
+function b64url(bytes){
+  let s = ''; for(let i=0;i<bytes.length;i++) s += String.fromCharCode(bytes[i]);
+  return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/g,'');
+}
+function randVerifier(){
+  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~';
+  const out = [];
+  try{ const buf = new Uint8Array(64); crypto.getRandomValues(buf); for(let i=0;i<64;i++) out.push(chars[buf[i] % chars.length]); }
+  catch(e){ for(let i=0;i<64;i++) out.push(chars[Math.floor(Math.random() * chars.length)]); }
+  return out.join('');
+}
+async function pkceChallenge(verifier){
+  try{
+    if(!(window.crypto && crypto.subtle && crypto.subtle.digest && window.TextEncoder)) return '';
+    const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier));
+    return b64url(new Uint8Array(digest));
+  }catch(e){ return ''; }
+}
+function stashOauth(o){ const raw = JSON.stringify(o); try{ localStorage.setItem(OAUTH_PENDING_KEY, raw); }catch(e){ try{ sessionStorage.setItem(OAUTH_PENDING_KEY, raw); }catch(e2){} } }
+function readOauthPending(){
+  for(const get of [()=>localStorage.getItem(OAUTH_PENDING_KEY), ()=>sessionStorage.getItem(OAUTH_PENDING_KEY)]){
+    try{ const raw = get(); if(raw) return JSON.parse(raw); }catch(e){}
+  }
+  return null;
+}
+function clearOauthPending(){ try{ localStorage.removeItem(OAUTH_PENDING_KEY); }catch(e){} try{ sessionStorage.removeItem(OAUTH_PENDING_KEY); }catch(e){} }
+async function startGoogleLogin(){
+  const verifier = randVerifier();
+  const challenge = await pkceChallenge(verifier);
+  stashOauth({ t:Date.now(), verifier, challenge, flow: challenge ? 'pkce' : 'implicit' });
+  let u = SUPABASE_URL + '/auth/v1/authorize?provider=google&redirect_to=' + encodeURIComponent(ONE_TAP_BASE) + '&prompt=select_account';
+  if(challenge) u += '&code_challenge=' + encodeURIComponent(challenge) + '&code_challenge_method=s256';
+  location.href = u;
+}
+/* in-app browsers (Android WebView / social apps) are where Google sign-in commonly breaks */
+function inAppBrowserKind(){
+  const ua = String(navigator.userAgent || '');
+  if(/; wv\)/i.test(ua)) return 'webview';
+  if(/Android/i.test(ua) && /Version\/[\d.]+/i.test(ua) && /Chrome\//i.test(ua)) return 'webview';
+  if(/FBAN|FBAV|Instagram|Line\/|KAKAOTALK|NAVER\(inapp|DaumApps|MicroMessenger|Twitter|Pickle/i.test(ua)) return 'inapp';
+  if(/iPhone|iPad|iPod/i.test(ua) && !/Safari\//i.test(ua)) return 'iosapp';
+  return '';
+}
+function externalBrowserURL(){
+  const target = ONE_TAP_BASE;
+  const ua = String(navigator.userAgent || '');
+  if(/Android/i.test(ua)) return 'intent://heok0308hth-glitch.github.io/duet/#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(target) + ';end';
+  return target;
+}
+function oauthErrorText(code, desc){
+  const c = String(code || '').trim(), d = String(desc || '').trim();
+  const low = (c + ' ' + d).toLowerCase();
+  let human = '';
+  if(c === 'access_denied' || /user denied|cancel/.test(low)) human = 'Google 로그인을 취소했어요. 다시 시도해 주세요.';
+  else if(/invalid_grant|malformed auth code|expired|otp_expired/.test(low)) human = '로그인 코드가 만료됐어요. 다시 시도해 주세요.';
+  else if(/unable to exchange|server_error|unexpected_failure/.test(low)) human = 'Google 인증 결과를 로그인 서버가 처리하지 못했어요. 잠시 후 다시 시도해 주세요.';
+  else if(/redirect/.test(low) && /not allowed|invalid|mismatch/.test(low)) human = '로그인 후 돌아올 주소가 허용돼 있지 않아요.';
+  const raw = [c, d && d !== c ? d : ''].filter(Boolean).join(' — ');
+  if(!human) return raw || '알 수 없는 오류';
+  return human + (raw ? ' (' + raw + ')' : '');
+}
 async function verifyAccessToken(at){
   if(!SUPABASE_ANON) return { ok:false, error:'검증 키(apikey)가 아직 연결되지 않았어요' };
   try{
     const r = await fetch(SUPABASE_URL + '/auth/v1/user', { headers:{ 'Authorization':'Bearer ' + at, 'apikey':SUPABASE_ANON, 'Accept':'application/json' } });
-    if(!r.ok){ let d = 'HTTP ' + r.status; try{ const j = await r.json(); d = j.msg || j.message || j.error_description || d; }catch(e){} return { ok:false, error:d }; }
+    if(!r.ok){
+      let d = '';
+      try{ const j = await r.json(); d = [j.error_code, j.msg || j.message || j.error_description].filter(Boolean).join(': '); }catch(e){}
+      return { ok:false, error:'HTTP ' + r.status + (d ? ' — ' + d : '') };
+    }
     const u = await r.json();
     if(!u || !(u.email || u.id)) return { ok:false, error:'사용자 정보에 이메일이 없어요' };
     return { ok:true, account:{ email:u.email || '', name:(u.user_metadata && (u.user_metadata.full_name || u.user_metadata.name)) || '', sub:u.id || '', provider:(u.app_metadata && u.app_metadata.provider) || 'google', connectedAt:nowISO() } };
   }catch(e){ return { ok:false, error:String(e.message || e) }; }
 }
+async function exchangePkceCode(code, verifier){
+  try{
+    const r = await fetch(SUPABASE_URL + '/auth/v1/token?grant_type=pkce', { method:'POST', headers:{ 'Content-Type':'application/json', 'apikey':SUPABASE_ANON, 'Accept':'application/json' }, body: JSON.stringify({ auth_code: code, code_verifier: verifier }) });
+    const j = await r.json().catch(()=>({}));
+    if(!r.ok || !j.access_token){
+      const d = [j.error_code || j.error, j.error_description || j.msg || j.message].filter(Boolean).join(': ');
+      return { ok:false, error:'HTTP ' + r.status + (d ? ' — ' + d : '') };
+    }
+    return { ok:true, access_token:j.access_token };
+  }catch(e){ return { ok:false, error:String(e.message || e) }; }
+}
 async function oauthReturn(){
   let hp, sp;
   try{ hp = new URLSearchParams(String(location.hash||'').replace(/^#/,'')); sp = new URLSearchParams(String(location.search||'').replace(/^\?/,'')); }catch(e){ return null; }
-  const err = hp.get('error_description') || sp.get('error_description') || hp.get('error') || sp.get('error');
+  const errCode = hp.get('error') || sp.get('error') || '';
+  const errDesc = hp.get('error_description') || sp.get('error_description') || '';
+  const err = errCode || errDesc;
   const at = hp.get('access_token') || sp.get('access_token');
-  const code = sp.get('code');
-  if(!err && !at && !code) return null;
+  const code = sp.get('code') || hp.get('code');
+  const pend = readOauthPending();
+  if(!err && !at && !code){
+    /* We just sent the user to Google and came back with nothing: the browser dropped the result. */
+    if(pend && (Date.now() - (pend.t || 0)) < 15 * 60 * 1000){
+      clearOauthPending();
+      return { account:null, error:'로그인 결과가 이 화면으로 돌아오지 않았어요. 앱 안 브라우저가 주소 뒷부분을 지웠을 수 있어요 — Chrome 같은 기본 브라우저로 열어 다시 시도해 주세요.' };
+    }
+    return null;
+  }
   try{
     const keep = new URLSearchParams(String(location.search||'').replace(/^\?/,''));
-    ['code','state','error','error_description','access_token','refresh_token','expires_in','token_type','provider_token','provider_refresh_token'].forEach(k=>keep.delete(k));
+    ['code','state','error','error_code','error_description','access_token','refresh_token','expires_in','token_type','provider_token','provider_refresh_token'].forEach(k=>keep.delete(k));
     const q2 = keep.toString();
     history.replaceState(null, '', location.pathname + (q2 ? ('?' + q2) : ''));
   }catch(e){}
-  if(err) return { account:null, error:err };
+  clearOauthPending();
+  if(err) return { account:null, error: oauthErrorText(errCode, errDesc || errCode) };
   if(at){
     const v = await verifyAccessToken(at);
     if(v.ok) return { account:v.account, error:'' };
     return { account:null, error:'토큰 검증 실패 — ' + v.error };
   }
-  return { account:null, error:'Google 콜백(code)을 받았지만 이 앱의 토큰 교환은 아직 연결되지 않았어요' };
+  /* PKCE code (?code=…) → exchange with the verifier we stashed before leaving */
+  if(!(pend && pend.verifier)) return { account:null, error:'로그인 코드는 받았지만 이 브라우저에 로그인 정보가 남아 있지 않아요. 같은 브라우저에서 다시 시도해 주세요.' };
+  const ex = await exchangePkceCode(code, pend.verifier);
+  if(!ex.ok) return { account:null, error:'로그인 코드 교환 실패 — ' + ex.error };
+  const v = await verifyAccessToken(ex.access_token);
+  if(v.ok) return { account:v.account, error:'' };
+  return { account:null, error:'토큰 검증 실패 — ' + v.error };
 }
 function addAccount(acc){
   if(!acc || !(acc.email || acc.sub)) return;
   if(!pendingAccounts.some(a=>a.sub === acc.sub || (a.email && a.email === acc.email))) pendingAccounts.push(acc);
   if(S){ S.accounts = S.accounts || []; if(!S.accounts.some(a=>a.sub === acc.sub || (a.email && a.email === acc.email))) S.accounts.push(acc); saveNow(); }
 }
-function accountsList(){ return (S && S.accounts && S.accounts.length) ? S.accounts : pendingAccounts; }
+function accountsList(){
+  const out = []; const add = a=>{ if(a && (a.email || a.sub) && !out.some(x=>x.sub === a.sub || (x.email && a.email && x.email === a.email))) out.push(a); };
+  ((S && S.accounts) || []).forEach(add); pendingAccounts.forEach(add);
+  return out;
+}
 function removeAccount(sub){
   pendingAccounts = pendingAccounts.filter(a=>a.sub !== sub);
   if(S && S.accounts){ S.accounts = S.accounts.filter(a=>a.sub !== sub); saveNow(); }
+  obSyncSlots();
   renderOb();
 }
 
+function newAiEntry(p){
+  return { id:p.id, name:p.name, handle:p.handle, custom:false, modelPick:(p.models && p.models[0]) || '', customModel:'', on:false, role:p.role || '', freedom:'균형' };
+}
 function defaultOb(){
   const name = (S && S.profile && S.profile.name) || '';
-  return { step:1, name, roomTitle:'', goal:'', busy:false, ais: AI_PRESETS.map(p=>({ id:p[0], name:p[1], on:false, role:'', freedom:'균형' })), custom:0 };
+  const accounts = accountsList();
+  return { step:1, name, roomTitle:'', goal:'', busy:false, slots: ensureSlots(JSON.parse(JSON.stringify((S && S.slots) || [])), accounts), activeSlot:'default', custom:0 };
+}
+function obSyncSlots(){
+  if(!ob) return;
+  ob.slots = ensureSlots(ob.slots, accountsList());
+  if(!ob.slots.some(s=>s.key === ob.activeSlot)) ob.activeSlot = 'default';
+}
+function curSlot(){ if(!ob) return null; obSyncSlots(); return ob.slots.find(s=>s.key === ob.activeSlot) || ob.slots[0]; }
+function slotAi(slot, id){
+  if(!slot) return null;
+  let a = slot.ais.find(x=>x.id === id);
+  if(!a){
+    const p = AI_PRESETS.find(x=>x.id === id);
+    if(p){ a = newAiEntry(p); slot.ais.push(a); }
+  }
+  return a || null;
 }
 function showOnboarding(){
   $('#onboard').classList.remove('hidden');
   $('#room').classList.add('hidden');
   if(!ob) ob = defaultOb();
+  obSyncSlots();
   googleState = { checked:false, active:false, detail:'' };
   renderOb();
 }
@@ -1212,14 +1457,18 @@ function obSyncFromDom(){
   if(!ob) return;
   if(ob.step === 1){ const el = $('#obName'); if(el) ob.name = el.value; }
   if(ob.step === 3){
-    ob.ais.forEach(a=>{
+    const slot = curSlot();
+    slot.ais.forEach(a=>{
       const r = $('[data-ai-role="' + a.id + '"]'); if(r) a.role = r.value;
       const n = $('[data-ai-name="' + a.id + '"]'); if(n) a.name = n.value;
+      const ms = $('[data-ai-model="' + a.id + '"]'); if(ms) a.modelPick = ms.value;
+      const mc = $('[data-ai-model-custom="' + a.id + '"]'); if(mc) a.customModel = mc.value;
     });
   }
   if(ob.step === 4){ const r = $('#obRoom'); if(r) ob.roomTitle = r.value; const g = $('#obGoal'); if(g) ob.goal = g.value; }
 }
 function renderOb(){
+  obSyncSlots();
   const dots = [1,2,3,4].map(i=>'<i class="' + (i === ob.step ? 'on' : (i < ob.step ? 'done' : '')) + '"></i>').join('');
   $('#obDots').innerHTML = dots;
   $('#obBack').classList.toggle('hidden', ob.step === 1);
@@ -1241,33 +1490,60 @@ function obStepHTML(){
   }
   if(ob.step === 2){
     const accs = accountsList();
+    const inApp = inAppBrowserKind();
+    const ext = externalBrowserURL();
     const accHtml = accs.length ? '<div class="set" style="margin-bottom:10px">' + accs.map(a=>'<div class="srow"><span>계정</span><span class="sv">' + esc(a.email || a.name || 'Google 계정') + (a.email && a.name ? ' · ' + esc(a.name) : '') + ' · 연결됨</span><button class="btn sm" type="button" data-remove-acc="' + esc(a.sub||'') + '">연결 해제</button></div>').join('') + '</div>' : '';
-    const errHtml = oauthError ? '<div class="gstate off" id="gErr">Google 로그인 실패: ' + esc(oauthError) + '</div>' : '';
+    const errHtml = oauthError ? '<div class="gerr" id="gErr"><b>Google 로그인 실패</b><span>' + esc(oauthError) + '</span><div class="gerr-act"><button class="btn sm" type="button" id="gRetry">다시 시도</button>' + (inApp ? '<a class="btn sm" href="' + esc(ext) + '">Chrome에서 열기</a>' : '') + '</div></div>' : '';
+    const inAppHtml = inApp ? '<div class="ginapp" id="gInApp"><b>지금은 앱 안 브라우저예요</b>Google 로그인은 Chrome 같은 기본 브라우저에서 여는 게 안전해요. 아래 버튼으로 열면 로그인이 끝까지 돼요.<a class="btn" href="' + esc(ext) + '">Chrome에서 열기</a></div>' : '';
     return '<div class="ob-kicker">2 / 4</div>' +
       '<h1 class="ob-h">Google 계정을 연결할까요?</h1>' +
       '<p class="ob-p">연결하면 여러 Google 계정의 AI 사용 한도를 나눠 쓸 수 있어요. 브라우저 확장 NOKEY Bridge의 Chrome 프로필과 매칭됩니다.</p>' +
-      accHtml + errHtml +
+      inAppHtml + accHtml + errHtml +
       '<div class="gcard"><button class="btn" id="gBtn" type="button">Google 로그인</button><div class="gstate" id="gState">상태 확인 중…</div>' +
       (accs.length ? '<button class="btn sm" id="gAddBtn" type="button" style="margin-top:8px">다른 Google 계정 추가 로그인</button>' : '') + '</div>' +
       '<div style="text-align:center;margin-top:10px"><button class="linkbtn" id="gSkip" type="button">건너뛰고 이름으로 먼저 시작</button></div>' +
       '<p class="ob-note">현재는 테스트용으로 등록된 Google 계정 3개만 통과해요. 연결하지 않고 건너뛰어도 이름·AI 설정으로 바로 시작할 수 있고, 연결되지 않은 계정 정보는 만들지 않아요.</p>';
   }
   if(ob.step === 3){
-    const picks = ob.ais.map(a=>'<button type="button" class="pick' + (a.on ? ' on' : '') + '" data-ai-toggle="' + a.id + '">' + (a.on ? '✓ ' : '') + esc(a.name || '새 AI') + '</button>').join('') +
-      '<button type="button" class="pick" data-act="add-ai">+ 직접 추가</button>';
-    const cfgs = ob.ais.filter(a=>a.on).map(a=>{
-      const roleInput = '<input class="in sm" data-ai-role="' + a.id + '" list="rolePresets" placeholder="역할 (예: 기획 · 개발 · 리서치 · 정리)" value="' + esc(a.role) + '" maxlength="24" autocomplete="off" />';
-      const nameInput = a.custom ? '<input class="in sm" data-ai-name="' + a.id + '" placeholder="AI 이름" value="' + esc(a.name) + '" maxlength="24" autocomplete="off" />' : '';
-      return '<div class="aicfg" data-ai="' + a.id + '">' +
+    const accounts = accountsList();
+    const slot = curSlot();
+    const picks = AI_PRESETS.map(p=>{
+      const a = slot.ais.find(x=>x.id === p.id);
+      const on = !!(a && a.on);
+      return '<button type="button" class="pick' + (on ? ' on' : '') + '" data-ai-toggle="' + p.id + '">' + (on ? '✓ ' : '') + esc(p.name) + '</button>';
+    }).join('') +
+    slot.ais.filter(a=>a.custom).map(a=>'<button type="button" class="pick' + (a.on ? ' on' : '') + '" data-ai-toggle="' + esc(a.id) + '">' + (a.on ? '✓ ' : '') + esc(a.name || '새 AI') + '</button>').join('') +
+    '<button type="button" class="pick" data-act="add-ai">+ 직접 추가</button>';
+    const cfgs = slot.ais.filter(a=>a.on).map(a=>{
+      const p = AI_PRESETS.find(x=>x.id === a.id);
+      const opts = p ? p.models : [];
+      const cur = a.modelPick || '';
+      const customOn = (!opts.length) || cur === CUSTOM_MODEL;
+      const nameInput = a.custom ? '<input class="in sm" data-ai-name="' + esc(a.id) + '" placeholder="AI 이름" value="' + esc(a.name) + '" maxlength="24" autocomplete="off" />' : '';
+      const roleInput = '<input class="in sm" data-ai-role="' + esc(a.id) + '" list="rolePresets" placeholder="역할 (예: 기획 · 개발 · 리서치 · 정리)" value="' + esc(a.role) + '" maxlength="24" autocomplete="off" />';
+      const modelSel = '<div class="mrow"><span class="mlbl">모델</span><select class="in sm" data-ai-model="' + esc(a.id) + '" aria-label="모델">' +
+        opts.map(m=>'<option value="' + esc(m) + '"' + (cur === m ? ' selected' : '') + '>' + esc(m) + '</option>').join('') +
+        '<option value="' + CUSTOM_MODEL + '"' + (customOn ? ' selected' : '') + '>직접 입력…</option></select></div>' +
+        (customOn ? '<div class="mrow"><span class="mlbl"></span><input class="in sm" data-ai-model-custom="' + esc(a.id) + '" placeholder="모델 이름 직접 입력" value="' + esc(a.customModel || '') + '" maxlength="32" autocomplete="off" /></div>' : '');
+      return '<div class="aicfg" data-ai="' + esc(a.id) + '">' +
         '<div class="aicfg-h"><b>' + esc(a.name || '새 AI') + '</b>' + nameInput + roleInput + '</div>' +
-        '<div class="seg" data-ai-free="' + a.id + '">' + FREEDOMS.map(f=>'<button type="button" class="' + (a.freedom === f ? 'on' : '') + '" data-free="' + f + '">' + f + '</button>').join('') + '</div>' +
+        (p && p.desc ? '<div class="fd" style="margin:-2px 0 6px">' + esc(p.desc) + '</div>' : '') +
+        modelSel +
+        '<div class="seg" data-ai-free="' + esc(a.id) + '">' + FREEDOMS.map(f=>'<button type="button" class="' + (a.freedom === f ? 'on' : '') + '" data-free="' + f + '">' + f + '</button>').join('') + '</div>' +
         '<div class="fd">' + esc(FREEDOM_TXT[a.freedom] || '') + '</div></div>';
     }).join('');
-    const accs3 = accountsList();
-    const accLine3 = accs3.length ? '<div class="gstate ok" style="margin:0 0 10px">연결된 Google 계정: ' + esc(accs3.map(a=>a.email || a.name || 'Google 계정').join(', ')) + '</div>' : '';
+    const tabs = ob.slots.map(s=>{
+      const cnt = (s.ais || []).filter(a=>a.on).length;
+      return '<button type="button" class="slottab' + (s.key === ob.activeSlot ? ' on' : '') + '" data-slot="' + esc(s.key) + '" role="tab" aria-selected="' + (s.key === ob.activeSlot ? 'true' : 'false') + '">' + esc(slotLabel(s.key, s.email)) + (cnt ? ' · ' + cnt : '') + '</button>';
+    }).join('');
+    const note = ob.activeSlot === 'default'
+      ? (accounts.length ? '계정을 고르지 않은 기본 슬롯이에요. 위에서 계정을 골라 계정마다 다른 AI·모델을 정할 수 있어요.' : '연결된 Google 계정이 없어 기본 슬롯 하나에 저장돼요. 계정을 연결하면 계정마다 따로 정할 수 있어요.')
+      : esc(slot.email) + ' 계정에 적용돼요.';
     return '<div class="ob-kicker">3 / 4</div>' +
-      '<h1 class="ob-h">AI를 고르고 역할을 정해 주세요</h1>' +
-      '<p class="ob-p">쓸 AI를 켜고, 각 AI가 맡을 역할과 얼마나 자유롭게 움직일지 고르세요.</p>' + accLine3 +
+      '<h1 class="ob-h">쓸 AI·모델·역할을 정해 주세요</h1>' +
+      '<p class="ob-p">계정마다 쓸 AI와 모델을 따로 정할 수 있어요.</p>' +
+      '<div class="slottabs" id="obSlots" role="tablist" aria-label="계정">' + tabs + '</div>' +
+      '<div class="slotnote" id="slotNote">' + note + '</div>' +
       '<datalist id="rolePresets">' + ROLE_PRESETS.map(r=>'<option value="' + r + '"></option>').join('') + '</datalist>' +
       '<div class="picks" id="obAis">' + picks + '</div>' +
       '<div id="obAiCfg">' + (cfgs || '<div class="ob-note">아직 고른 AI가 없어요. 위에서 골라 주세요.</div>') + '</div>';
@@ -1283,9 +1559,14 @@ function obStepHTML(){
     '<div class="summary" id="obSummary">' + sum + '</div>';
 }
 function obSummaryHTML(){
-  const on = ob.ais.filter(a=>a.on && (a.name||'').trim());
-  const aiTxt = on.length ? on.map(a=>esc(a.name.trim()) + (a.role ? '(' + esc(a.role) + '·' + esc(a.freedom) + ')' : '(' + esc(a.freedom) + ')')).join(', ') : '아직 선택한 AI 없음';
-  return '<b>' + esc((ob.name||'').trim() || '나') + '</b>님 · <b>AI ' + on.length + '명</b><br>' + aiTxt;
+  let count = 0; const rows = [];
+  (ob.slots || []).forEach(s=>{
+    const on = (s.ais || []).filter(a=>a.on && (a.name || '').trim());
+    if(!on.length) return;
+    count += on.length;
+    rows.push('<div class="smrow"><b>' + esc(slotLabel(s.key, s.email)) + '</b> · ' + on.map(a=>esc(a.name.trim()) + '(' + esc(effModel(a) || '기본') + '·' + esc((a.role || '').trim() || '역할 미정') + '·' + esc(a.freedom) + ')').join(', ') + '</div>');
+  });
+  return '<b>' + esc((ob.name || '').trim() || '나') + '</b>님 · <b>AI ' + count + '명</b>' + (rows.join('') || '<br>아직 선택한 AI 없음');
 }
 async function probeGoogle(){
   googleState = { checked:false, active:false, detail:'' };
@@ -1305,7 +1586,7 @@ function updateGoogleUI(){
   const st = $('#gState'), btn = $('#gBtn'); if(!st || !btn) return;
   if(!googleState.checked){ st.textContent = '상태 확인 중…'; st.className = 'gstate'; btn.textContent = 'Google 로그인'; }
   else if(googleState.active){ st.textContent = '연결 가능 — 누르면 Google 로그인 화면으로 이동해요.'; st.className = 'gstate ok'; btn.textContent = 'Google로 계속하기'; }
-  else { st.textContent = 'Google OAuth 미활성 — 연동 완료 후 사용 가능' + (googleState.detail ? (' (' + googleState.detail + ')') : ''); st.className = 'gstate off'; btn.textContent = 'Google 로그인 연결 (설정 중)'; }
+  else { st.textContent = 'Google 로그인 지금 불가 — 잠시 후 다시 시도해 주세요' + (googleState.detail ? (' (' + googleState.detail + ')') : ''); st.className = 'gstate off'; btn.textContent = 'Google 로그인 연결 (설정 중)'; }
 }
 function obNext(){
   if(!ob || ob.busy) return;
@@ -1323,20 +1604,27 @@ function obBack(){ if(!ob || ob.busy) return; obSyncFromDom(); if(ob.step > 1){ 
 
 async function finishOnboarding(){
   if(!ob || ob.busy) return;
+  obSyncFromDom();
+  obSyncSlots();
   ob.busy = true; renderOb();
   const name = (ob.name||'').trim() || '나';
   const title = (ob.roomTitle||'').trim() || (name + '의 방');
   const goal = (ob.goal||'').trim();
   const seen = {};
   const team = [];
-  ob.ais.filter(a=>a.on && (a.name||'').trim()).forEach(a=>{
-    let h = slugHandle(a.name) || ('ai' + rand(4));
-    if(seen[h]) h = h + '-' + (Object.keys(seen).length + 1);
-    seen[h] = 1;
-    team.push({ handle:h, name:a.name.trim(), role:(a.role||'').trim() || '역할 미정', freedom:a.freedom || '균형' });
+  const slots = ob.slots.map(s=>({ key:s.key, email:s.email || '', ais:(s.ais || []).map(a=>({ id:a.id, name:(a.name||'').trim(), handle:a.handle || '', custom:!!a.custom, modelPick:a.modelPick || '', customModel:a.customModel || '', on:!!a.on, role:(a.role||'').trim(), freedom:a.freedom || '균형' })) }));
+  slots.forEach(s=>{
+    s.ais.filter(a=>a.on && a.name).forEach(a=>{
+      const base = a.handle || slugHandle(a.name) || ('ai' + rand(4));
+      let h = base; let n = 1;
+      while(seen[h]){ n++; h = base + '-' + n; }
+      seen[h] = 1;
+      team.push({ handle:h, name:a.name, model:effModel(a), role:a.role || '역할 미정', freedom:a.freedom || '균형', account:s.email || '' });
+    });
   });
+  const accountsNow = accountsList();
   S = blankState(name);
-  S.onboarded = true; S.team = team; S.accounts = pendingAccounts.slice();
+  S.onboarded = true; S.team = team; S.slots = slots; S.accounts = accountsNow;
   S.room = { id:'', code:'', title, goal, docId:'' };
   S.doc = { id:'doc_local_' + rand(6), title, blocks:buildDocBlocks(goal, team), version:1, updatedAt:nowISO(), remote:false };
   saveNow();
@@ -1349,6 +1637,7 @@ async function finishOnboarding(){
   else { setConn('off'); toast('서버에 연결하지 못해 이 기기 방으로 시작했어요'); }
   requestAnimationFrame(()=>{ if(MET.firstPaintMs == null) MET.firstPaintMs = Math.round(performance.now()); });
 }
+
 
 /* create a real relay room: lobby human session → POST /v1/rooms → join room_code → PUT shared doc */
 async function createLiveRoom(title, goal, team){
@@ -1473,7 +1762,7 @@ function bind(){
   $('#agentChips').addEventListener('click', e=>{
     const b = e.target.closest('[data-agent]'); if(!b) return;
     const a = mergedAgents().find(x=>x.handle === b.dataset.agent); if(!a) return;
-    openInvite({ name:a.name, role:a.role, freedom:a.freedom });
+    openInvite({ name:a.name, role:a.role, freedom:a.freedom, model:a.model, account:a.account });
   });
 
   /* timeline */
@@ -1506,34 +1795,46 @@ function bind(){
     if(!ob) ob = defaultOb();
     obSyncFromDom();
     if(!(ob.name||'').trim()) ob.name = '나';
-    if(!ob.ais.some(a=>a.on)){ ob.ais.forEach(a=>{ if(['claude','chatgpt','gemini'].indexOf(a.id) >= 0) a.on = true; }); }
+    const slot0 = curSlot();
+    if(!slot0.ais.some(a=>a.on)){ ['claude','chatgpt','gemini'].forEach(id=>{ const a = slotAi(slot0, id); if(a) a.on = true; }); }
     ob.roomTitle = ob.roomTitle || ((ob.name||'나') + '의 방');
     finishOnboarding();
   });
   $('#obBody').addEventListener('click', e=>{
     if(!ob) return;
+    const st = e.target.closest('[data-slot]');
+    if(st){ obSyncFromDom(); ob.activeSlot = st.dataset.slot; obSyncSlots(); renderOb(); return; }
+    if(e.target.closest('#gRetry')){ updateGoogleUI(); startGoogleLogin(); return; }
     const tog = e.target.closest('[data-ai-toggle]');
-    if(tog){ obSyncFromDom(); const a = ob.ais.find(x=>x.id === tog.dataset.aiToggle); if(a){ a.on = !a.on; renderOb(); } return; }
+    if(tog){
+      obSyncFromDom();
+      const slot = curSlot();
+      let a = slot.ais.find(x=>x.id === tog.dataset.aiToggle);
+      if(!a) a = slotAi(slot, tog.dataset.aiToggle);
+      if(a){ a.on = !a.on; renderOb(); }
+      return;
+    }
     if(e.target.closest('[data-act="add-ai"]')){
       obSyncFromDom();
+      const slot = curSlot();
       const id = 'c' + (++ob.custom);
-      ob.ais.push({ id, name:'', on:true, role:'', freedom:'균형', custom:true });
+      slot.ais.push({ id, name:'', handle:'', custom:true, modelPick:CUSTOM_MODEL, customModel:'', on:true, role:'', freedom:'균형' });
       renderOb();
       const el = document.querySelector('[data-ai-name="' + id + '"]'); if(el) el.focus();
       return;
     }
     const fr = e.target.closest('[data-ai-free] [data-free]');
     if(fr){
-      const wrap = fr.closest('[data-ai-free]'); const a = ob.ais.find(x=>x.id === wrap.dataset.aiFree);
-      if(a){ a.freedom = fr.dataset.free; Array.prototype.forEach.call(wrap.querySelectorAll('button'), b=>b.classList.toggle('on', b.dataset.free === a.freedom)); const cfg = wrap.closest('.aicfg'); const fd = cfg && cfg.querySelector('.fd'); if(fd) fd.textContent = FREEDOM_TXT[a.freedom] || ''; }
+      const wrap = fr.closest('[data-ai-free]'); const a = curSlot().ais.find(x=>x.id === wrap.dataset.aiFree);
+      if(a){ a.freedom = fr.dataset.free; Array.prototype.forEach.call(wrap.querySelectorAll('button'), b=>b.classList.toggle('on', b.dataset.free === a.freedom)); const cfg = wrap.closest('.aicfg'); const fds = cfg ? cfg.querySelectorAll('.fd') : []; if(fds.length) fds[fds.length - 1].textContent = FREEDOM_TXT[a.freedom] || ''; }
       return;
     }
     if(e.target.closest('#gBtn')){
-      if(googleState.active){ location.href = GOOGLE_AUTH_URL; }
-      else { updateGoogleUI(); toast('Google OAuth 미활성 — 연동 완료 후 사용 가능'); }
+      if(googleState.active){ startGoogleLogin(); }
+      else { updateGoogleUI(); toast('Google 로그인을 지금 쓸 수 없어요 — 잠시 후 다시 시도해 주세요'); }
       return;
     }
-    if(e.target.closest('#gAddBtn')){ location.href = GOOGLE_AUTH_URL; return; }
+    if(e.target.closest('#gAddBtn')){ startGoogleLogin(); return; }
     const rmAcc = e.target.closest('[data-remove-acc]');
     if(rmAcc){ removeAccount(rmAcc.dataset.removeAcc); return; }
   });
@@ -1543,11 +1844,21 @@ function bind(){
   }, true);
   $('#obBody').addEventListener('input', e=>{
     if(!ob) return;
-    if(e.target.id === 'obName'){ ob.name = e.target.value; }
-    else if(e.target.dataset && e.target.dataset.aiRole){ const a = ob.ais.find(x=>x.id === e.target.dataset.aiRole); if(a) a.role = e.target.value; }
-    else if(e.target.dataset && e.target.dataset.aiName){ const a = ob.ais.find(x=>x.id === e.target.dataset.aiName); if(a) a.name = e.target.value; }
-    else if(e.target.id === 'obRoom'){ ob.roomTitle = e.target.value; }
-    else if(e.target.id === 'obGoal'){ ob.goal = e.target.value; }
+    const t = e.target;
+    if(t.id === 'obName'){ ob.name = t.value; }
+    else if(t.dataset && t.dataset.aiRole){ const a = curSlot().ais.find(x=>x.id === t.dataset.aiRole); if(a) a.role = t.value; }
+    else if(t.dataset && t.dataset.aiName){ const a = curSlot().ais.find(x=>x.id === t.dataset.aiName); if(a) a.name = t.value; }
+    else if(t.dataset && t.dataset.aiModelCustom){ const a = curSlot().ais.find(x=>x.id === t.dataset.aiModelCustom); if(a) a.customModel = t.value; }
+    else if(t.id === 'obRoom'){ ob.roomTitle = t.value; }
+    else if(t.id === 'obGoal'){ ob.goal = t.value; }
+  });
+  $('#obBody').addEventListener('change', e=>{
+    if(!ob) return;
+    const t = e.target;
+    if(t.dataset && t.dataset.aiModel){
+      const a = curSlot().ais.find(x=>x.id === t.dataset.aiModel);
+      if(a){ a.modelPick = t.value; if(t.value === CUSTOM_MODEL){ obSyncFromDom(); renderOb(); const el = document.querySelector('[data-ai-model-custom="' + a.id + '"]'); if(el) el.focus(); } }
+    }
   });
   $('#obBody').addEventListener('keydown', e=>{
     if(e.target && e.target.id === 'obName' && e.key === 'Enter'){ e.preventDefault(); obNext(); }
@@ -1569,13 +1880,94 @@ function bind(){
 function onSheetInput(e){
   const t = e.target;
   if(t.id === 'setName'){ S.profile.name = t.value; save(); return; }
-  if(t.id === 'invName' && invDraft){ invDraft.name = t.value; invDraft.invite = null; syncPickStates(); return; }
+  if(t.id === 'invName' && invDraft){
+    invDraft.name = t.value; invDraft.invite = null; syncPickStates();
+    const p = presetOf(t.value);
+    if(p && !invDraft.modelPick) invDraft.modelPick = p.models[0] || '';
+    return;
+  }
   if(t.id === 'invRole' && invDraft){ invDraft.role = t.value; invDraft.invite = null; syncPickStates(); return; }
+  if(t.id === 'invModelCustom' && invDraft){ invDraft.customModel = t.value; invDraft.invite = null; return; }
+  if(t.dataset && t.dataset.saiCustom){ const o = slotAiFromEl(t); if(o){ o.ai.customModel = t.value; save(); } return; }
 }
 function onSheetChange(e){
   const t = e.target;
   if(t.id === 'setName'){ S.profile.name = t.value.trim(); save(); return; }
+  if(t.id === 'invName' && invDraft){
+    const p = presetOf(invDraft.name);
+    if(p && (!invDraft.modelPick || invDraft.modelPick === CUSTOM_MODEL)) invDraft.modelPick = p.models[0] || '';
+    return;
+  }
+  if(t.id === 'invModel' && invDraft){
+    invDraft.modelPick = t.value; invDraft.invite = null;
+    if(t.value === CUSTOM_MODEL){ openSheet(inviteSheetHTML()); const el = $('#invModelCustom'); if(el) el.focus(); }
+    else { const c = $('#invModelCustom'); if(c) c.remove(); }
+    return;
+  }
+  if(t.dataset && (t.dataset.saiModel || t.dataset.saiCustom)){
+    const o = slotAiFromEl(t); if(!o) return;
+    if(t.dataset.saiCustom) o.ai.customModel = t.value; else o.ai.modelPick = t.value;
+    saveNow();
+    applySlotToTeam(o.slot, o.ai);
+    if(t.dataset.saiModel){ renderSettingsSlots(); if(t.value === CUSTOM_MODEL){ const el = document.querySelector('#setSlots [data-sai-custom="' + o.ai.id + '"][data-sai-slot="' + (window.CSS && CSS.escape ? CSS.escape(o.slot.key) : o.slot.key) + '"]'); if(el) el.focus(); } }
+    return;
+  }
 }
+/* ---------- per-account slot helpers for ⋯ settings ---------- */
+function sSlots(){ S.slots = ensureSlots(JSON.parse(JSON.stringify(S.slots || [])), accountsList()); return S.slots; }
+function sSlotAi(ref){
+  const i = String(ref || '').indexOf('|'); if(i < 0) return null;
+  const key = String(ref).slice(0, i), id = String(ref).slice(i + 1);
+  const slot = sSlots().find(x=>x.key === key); if(!slot) return null;
+  const preset = AI_PRESETS.find(x=>x.id === id); if(!preset) return null;
+  let ai = slot.ais.find(x=>x.id === id);
+  if(!ai){ ai = newAiEntry(preset); slot.ais.push(ai); }
+  return { slot, ai, preset };
+}
+function slotAiFromEl(el){ const key = el.dataset.saiSlot; const id = el.dataset.saiModel || el.dataset.saiToggle || el.dataset.saiCustom; return sSlotAi(key + '|' + id); }
+function teamAccount(slot){ return slot.key === 'default' ? '' : (slot.email || ''); }
+function applySlotToTeam(slot, ai){
+  if(!S || !slot || !ai || !(ai.name || '').trim()) return;
+  const account = teamAccount(slot); const name = (ai.name || '').trim();
+  const base = ai.handle || slugHandle(name);
+  const t = (S.team || []).find(x=>(x.account || '') === account && (x.handle === base || x.name === name));
+  if(ai.on){
+    const model = effModel(ai);
+    if(t){ t.model = model; if(ai.role) t.role = ai.role; t.freedom = ai.freedom || t.freedom || '균형'; }
+    else {
+      let h = base || ('ai' + rand(4)); let i = 1;
+      while((S.team || []).some(x=>x.handle === h)){ i++; h = (base || 'ai') + '-' + i; }
+      S.team = S.team || [];
+      S.team.push({ handle:h, name, model, role:(ai.role || '').trim() || '역할 미정', freedom:ai.freedom || '균형', account });
+    }
+  } else {
+    S.team = (S.team || []).filter(x=> !((x.account || '') === account && (x.name === name || x.handle === base)));
+  }
+  saveNow(); renderChips(); if(ui.view === 'doc') renderDoc();
+}
+function settingsSlotsHTML(){
+  const slots = sSlots();
+  return slots.map(s=>{
+    const head = '<div class="slotblk-h"><b>' + esc(slotLabel(s.key, s.email)) + '</b>' + (s.key === 'default' ? '<span>계정 없음</span>' : '') + '</div>';
+    const picks = '<div class="picks">' + AI_PRESETS.map(p=>{
+      const a = s.ais.find(x=>x.id === p.id);
+      return '<button type="button" class="pick sm' + (a && a.on ? ' on' : '') + '" data-sai-toggle="' + p.id + '" data-sai-slot="' + esc(s.key) + '">' + (a && a.on ? '✓ ' : '') + esc(p.name) + '</button>';
+    }).join('') + '</div>';
+    const rows = s.ais.filter(a=>a.on).map(a=>{
+      const p = AI_PRESETS.find(x=>x.id === a.id); if(!p) return '';
+      const cur = a.modelPick || ''; const customOn = cur === CUSTOM_MODEL;
+      return '<div class="srowm"><b>' + esc(p.name) + '</b>' +
+        '<select class="in sm" data-sai-model="' + p.id + '" data-sai-slot="' + esc(s.key) + '" aria-label="' + esc(p.name) + ' 모델">' +
+          p.models.map(m=>'<option value="' + esc(m) + '"' + (cur === m ? ' selected' : '') + '>' + esc(m) + '</option>').join('') +
+          '<option value="' + CUSTOM_MODEL + '"' + (customOn ? ' selected' : '') + '>직접 입력…</option>' +
+        '</select>' +
+        (customOn ? '<input class="in sm" data-sai-custom="' + p.id + '" data-sai-slot="' + esc(s.key) + '" placeholder="모델 이름 직접 입력" value="' + esc(a.customModel || '') + '" maxlength="32" autocomplete="off" />' : '') +
+        '</div>';
+    }).join('');
+    return '<div class="slotblk" data-slotblk="' + esc(s.key) + '">' + head + picks + rows + '</div>';
+  }).join('');
+}
+function renderSettingsSlots(){ const el = $('#setSlots'); if(el) el.innerHTML = settingsSlotsHTML(); }
 function syncPickStates(){
   if(!invDraft) return;
   Array.prototype.forEach.call(document.querySelectorAll('#sheetCard [data-pick]'), b=>b.classList.toggle('on', b.dataset.pick === invDraft.name));
@@ -1592,18 +1984,30 @@ function onSheetClick(e){
     if(act === 'stop-toggle'){ toggleStop(); return; }
     if(act === 'leave'){ leaveLive(); return; }
     if(act === 'onboard-again'){ closeSheet(); S.onboarded = false; saveNow(); ob = defaultOb(); showOnboarding(); return; }
-    if(act === 'add-google'){ location.href = GOOGLE_AUTH_URL; return; }
+    if(act === 'add-google'){ startGoogleLogin(); return; }
     if(act === 'quick-join'){ quickJoin(); return; }
     if(act === 'adv-sync'){ tick().then(()=>toast('동기화했어요')); return; }
     if(act === 'disconnect'){ leaveLive(); return; }
     if(act === 'wipe'){ if(confirm('이 기기에 저장된 NOKEY 데이터를 모두 지울까요?')){ try{ localStorage.removeItem(KEY); }catch(err){} location.href = location.pathname; } return; }
   }
+  const sai = t.closest('[data-sai-toggle]');
+  if(sai){
+    const o = slotAiFromEl(sai); if(o){ o.ai.on = !o.ai.on; applySlotToTeam(o.slot, o.ai); renderSettingsSlots(); }
+    return;
+  }
   if(t.id === 'joinGo'){ const v = ($('#joinInput')||{}).value || ''; doJoinFromInput(v, relayDefault()); return; }
   if(t.id === 'advJoin'){ const v = ($('#advCode')||{}).value || ''; const u = normRelay(($('#advUrl')||{}).value || relayDefault()); doJoinFromInput(v, /^https?:\/\//i.test(u) ? u : relayDefault()); return; }
   if(invDraft){
     const pk = t.closest('[data-pick]');
-    if(pk){ invDraft.name = pk.dataset.pick; invDraft.invite = null; const i = $('#invName'); if(i) i.value = invDraft.name; syncPickStates(); return; }
+    if(pk){
+      invDraft.name = pk.dataset.pick; invDraft.invite = null;
+      const p0 = presetOf(invDraft.name); invDraft.modelPick = p0 ? (p0.models[0] || '') : ''; invDraft.customModel = '';
+      openSheet(inviteSheetHTML());
+      return;
+    }
     if(t.closest('[data-pick-custom]')){ const i = $('#invName'); if(i){ i.focus(); } return; }
+    const st = t.closest('[data-inv-slot]');
+    if(st){ invDraft.slotKey = st.dataset.invSlot || 'default'; invDraft.invite = null; openSheet(inviteSheetHTML()); return; }
     const rl = t.closest('[data-role]');
     if(rl){ invDraft.role = rl.dataset.role; invDraft.invite = null; const i = $('#invRole'); if(i) i.value = invDraft.role; syncPickStates(); return; }
     const fr = t.closest('#invFree [data-free]');
@@ -1634,6 +2038,13 @@ async function init(){
   if(oauth){ if(oauth.account) addAccount(oauth.account); if(oauth.error) oauthError = oauth.error; }
   S = load();
   if(S && oauth && oauth.account){ S.accounts = S.accounts || []; addAccount(oauth.account); }
+  if(S){
+    if(!Array.isArray(S.slots)) S.slots = [];
+    S.accounts = S.accounts || [];
+    S.slots = ensureSlots(S.slots, S.accounts);
+    if(oauth && oauth.error){ S.lastOauthError = oauth.error; saveNow(); }
+    else if(oauth && oauth.account){ S.lastOauthError = ''; saveNow(); }
+  }
   bind();
   const join = parseJoinLink();
   if(join){
@@ -1647,6 +2058,8 @@ async function init(){
     if((S.room.code||'') !== join.code) resetRoomFor(join.code);
     ui.view = 'chat';
     showRoom(); setView('chat'); renderAll(); setConn('connecting');
+    if(oauth && oauth.account) toast('Google 계정 연결됨 · ' + (oauth.account.email || oauth.account.name));
+    if(oauth && oauth.error) toast('Google 로그인 실패 — ' + oauth.error);
     requestAnimationFrame(()=>{ MET.firstPaintMs = Math.round(performance.now()); });
     const lv = S.live || {};
     if(lv.enabled && lv.token && lv.roomCode === join.code && (lv.url||'') === join.relay){ resumeLive(join); }
