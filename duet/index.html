@@ -235,6 +235,37 @@ details.adv[open]>summary::before{content:"▾"}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
+<script>
+/* 1-tap ?join= links: start the join handshake before the body finishes parsing (awaited by the main script) */
+(function(){
+  try{
+    var sp=new URLSearchParams(String(location.search||'').replace(/^\?/,''));
+    var hp=new URLSearchParams(String(location.hash||'').replace(/^#/,''));
+    var raw=String(hp.get('join')||sp.get('join')||'').trim();
+    var relay=String(hp.get('relay')||sp.get('relay')||'').trim();
+    if(!raw) return;
+    var code=raw;
+    if(/^https?:\/\//i.test(code)){
+      if(code.indexOf('/join/')>=0){ var p=code.split('/join/'); if(!relay) relay=p[0]; code=p[1].split(/[?#\/]/)[0]; }
+      else { var m=code.match(/[?#&]join=([^&#]+)/); code=m?decodeURIComponent(m[1]):''; }
+    }
+    code=String(code||'').trim().split(/[?#\/\s]/)[0];
+    if(!code) return;
+    var url=relay?relay.replace(/[?#].*$/,'').replace(/\/+$/,''):'https://rbdlsyuycdjuxpukhswb.supabase.co/functions/v1/duet-relay';
+    if(/\/mcp$/i.test(url)) url=url.slice(0,-4); else if(/\/v1$/i.test(url)) url=url.slice(0,-3);
+    if(!/^https?:\/\//i.test(url)) return;
+    var name='나';
+    try{
+      var st=JSON.parse(localStorage.getItem('duet.v3')||'null');
+      if(st&&st.profile&&st.profile.name) name=st.profile.name;
+      /* a saved session for this very room+relay → let the app resume (no new join that would rotate the token) */
+      if(st&&st.live&&st.live.enabled&&st.live.token&&st.live.roomCode===code&&st.live.url===url) return;
+    }catch(e){}
+    var body=/^dt_inv_/.test(code)?{token:code}:{room_code:code,handle:'you',name:name,role:'Owner'};
+    window.__prejoin={ url:url, code:code, t0:performance.now(), used:false, p:fetch(url+'/v1/join',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(body)}) };
+  }catch(e){}
+})();
+</script>
 </head>
 <body>
 <div id="app">
@@ -906,7 +937,14 @@ async function connect(q){
   setConn('connecting');
   try{
     const body = /^dt_inv_/.test(code) ? { token:code } : { room_code:code, handle:'you', name:myName(), role:'Owner' };
-    const jr = await fetch(url + '/v1/join', { method:'POST', headers:{ 'Content-Type':'application/json', 'Accept':'application/json' }, body: JSON.stringify(body) });
+    let jr = null;
+    const pre = window.__prejoin;
+    if(pre && !pre.used && pre.url === url && pre.code === code){
+      pre.used = true;
+      try{ jr = await pre.p; }catch(e){ jr = null; }
+      if(jr) MET.joinMs = Math.round(performance.now() - pre.t0);
+    }
+    if(!jr) jr = await fetch(url + '/v1/join', { method:'POST', headers:{ 'Content-Type':'application/json', 'Accept':'application/json' }, body: JSON.stringify(body) });
     const jd = await jr.json().catch(()=>({}));
     if(!jr.ok || !jd.agent_token || !jd.agent){
       // only on failure ask /v1/health to tell a server outage apart from a bad code
@@ -914,7 +952,7 @@ async function connect(q){
       try{ const hr = await fetch(url + '/v1/health', { headers:{ 'Accept':'application/json' } }); if(!hr.ok) cause += ' · 서버 상태 HTTP ' + hr.status; }catch(e){ cause += ' · 서버에 닿지 않아요'; }
       throw new Error(cause);
     }
-    MET.joinMs = Math.round(performance.now() - start);
+    if(MET.joinMs == null) MET.joinMs = Math.round(performance.now() - start);
     applySession(jd, url, /^rc_/.test(code) ? code : '');
     // parallel: events + shared document
     const syncP = relayFetch('/v1/sync?since=0&room=' + encodeURIComponent(LIVE.roomId)).then(r=> r.ok ? r.json() : null);
