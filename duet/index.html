@@ -753,7 +753,7 @@ const KEY_LIVE = 'duet.live.v1';
 const VERSION = 1;
 
 /* LIVE connection state. mode=true only after a real GET /v1/health + POST /v1/join succeeded. */
-const LIVE = { mode:false, online:false, degraded:false, busy:false, url:'', token:'', handle:'', name:'', role:'', roomId:'', docId:'', cursor:0, guards:null, timer:null, fails:0, lastSyncAt:null, lastError:'', pendingRender:false };
+const LIVE = { mode:false, online:false, degraded:false, busy:false, url:'', token:'', handle:'', name:'', role:'', roomId:'', docId:'', roomCode:'', cursor:0, guards:null, timer:null, fails:0, lastSyncAt:null, lastError:'', pendingRender:false };
 const liveIsOn = () => !!(LIVE.mode && LIVE.token);
 const liveReady = () => !!(LIVE.mode && LIVE.token && LIVE.online);
 function liveBadge(kind){
@@ -1632,7 +1632,7 @@ function saveLive(enabledOverride){
   try{
     const enabled = (enabledOverride===undefined) ? liveIsOn() : !!enabledOverride;
     const payload = enabled
-      ? {enabled:true, url:LIVE.url, token:LIVE.token, handle:LIVE.handle, name:LIVE.name, role:LIVE.role, roomId:LIVE.roomId, docId:LIVE.docId, cursor:LIVE.cursor}
+      ? {enabled:true, url:LIVE.url, token:LIVE.token, handle:LIVE.handle, name:LIVE.name, role:LIVE.role, roomId:LIVE.roomId, docId:LIVE.docId, roomCode:LIVE.roomCode||'', cursor:LIVE.cursor}
       : {enabled:false, url:LIVE.url||''};
     localStorage.setItem(KEY_LIVE, JSON.stringify(payload));
   }catch(e){}
@@ -1643,6 +1643,36 @@ function normalizeRelayUrl(u){
   if(/\/mcp$/i.test(s)) s = s.slice(0,-4);
   else if(/\/v1$/i.test(s)) s = s.slice(0,-3);
   return s;
+}
+/* ---------- 1-tap join link: #join=rc_xxxxxxxx (or ?join=rc_xxxxxxxx&relay=https://...) ---------- */
+const DUET_ONE_TAP_BASE = 'https://heok0308hth-glitch.github.io/duet/';
+const DUET_DEFAULT_RELAY = 'https://rbdlsyuycdjuxpukhswb.supabase.co/functions/v1/duet-relay';
+function parseJoinLink(){
+  let raw = '', relay = '';
+  try{
+    const hp = new URLSearchParams(String(location.hash||'').replace(/^#/,''));
+    const sp = new URLSearchParams(String(location.search||'').replace(/^\?/,''));
+    raw = String(hp.get('join') || sp.get('join') || '').trim();
+    relay = String(hp.get('relay') || sp.get('relay') || '').trim();
+  }catch(e){ return null; }
+  if(!raw) return null;
+  let code = raw;
+  if(/^https?:\/\//i.test(code)){
+    if(code.indexOf('/join/')>=0){ const parts = code.split('/join/'); if(!relay) relay = parts[0]; code = parts[1].split(/[?#\/]/)[0]; }
+    else { const m = code.match(/[?#&]join=([^&#]+)/); code = m ? m[1] : ''; }
+  }
+  try{ code = decodeURIComponent(code); }catch(e){}
+  code = String(code||'').trim().split(/[?#\/\s]/)[0];
+  if(!code) return null;
+  const url = relay ? normalizeRelayUrl(relay) : DUET_DEFAULT_RELAY;
+  return {code: code, relay: /^https?:\/\//i.test(url) ? url : DUET_DEFAULT_RELAY};
+}
+function oneTapJoinLink(code){ return DUET_ONE_TAP_BASE + '#join=' + encodeURIComponent(code || ''); }
+function currentRoomCode(){
+  if(/^rc_[A-Za-z0-9_-]+$/.test(String(LIVE.roomCode||''))) return LIVE.roomCode;
+  const c = String(((ui.liveForm||{}).code)||'').trim();
+  if(/^rc_[A-Za-z0-9_-]+$/.test(c)) return c;
+  return '';
 }
 function ensureAgentForHandle(handle, name, role, adapter, provider){
   const h = String(handle||'').replace(/^@/,'').trim().toLowerCase();
@@ -1858,6 +1888,7 @@ async function liveConnect(){
     LIVE.docId = (jd.room && jd.room.doc_id) || ('doc_' + String(LIVE.roomId).replace(/^room_/,''));
     LIVE.guards = (jd.room && jd.room.guards) || null;
     LIVE.mode = true; LIVE.online = true; LIVE.degraded = false; LIVE.cursor = 0; LIVE.fails = 0; LIVE.lastError = '';
+    LIVE.roomCode = /^rc_/.test(code) ? code : '';
     const ag = ensureAgentForHandle(LIVE.handle, LIVE.name, LIVE.role);
     ui.sender = ag.id; S.settings.lastSender = ui.sender;
     if(!S.docs.some(d=>d.id===LIVE.docId)){ /* local seed is pushed below if relay has no doc */ }
@@ -1879,7 +1910,7 @@ async function liveConnect(){
     ui.liveBusy = false;
     render(); toast('LIVE 연결됨 · '+LIVE.roomId);
   }catch(e){
-    LIVE.mode = false; LIVE.online = false; LIVE.degraded = false; stopLivePolling(); saveLive(false);
+    LIVE.mode = false; LIVE.online = false; LIVE.degraded = false; LIVE.roomCode = ''; stopLivePolling(); saveLive(false);
     ui.liveBusy = false; ui.liveMsg = {t: String(e.message||e), cls:'err'};
     render();
   }
@@ -1888,7 +1919,7 @@ function liveDisconnect(){
   stopLivePolling();
   LIVE.mode = false; LIVE.online = false; LIVE.degraded = false; LIVE.cursor = 0; LIVE.fails = 0; LIVE.lastSyncAt = null; LIVE.guards = null;
   saveLive(false);
-  LIVE.token = ''; LIVE.handle = ''; LIVE.role = ''; LIVE.roomId = ''; LIVE.docId = '';
+  LIVE.token = ''; LIVE.handle = ''; LIVE.role = ''; LIVE.roomId = ''; LIVE.docId = ''; LIVE.roomCode = '';
   ui.liveInvite = null;
   ui.liveMsg = {t:'오프라인 복귀 — LOCAL MODE. 로컬 데이터는 그대로 유지됩니다.', cls:''};
   render(); toast('오프라인 복귀 · LOCAL MODE');
@@ -1897,7 +1928,7 @@ async function liveResume(){
   const saved = loadLive();
   if(!saved || !saved.enabled || !saved.url || !saved.token) return;
   LIVE.url = saved.url; LIVE.token = saved.token; LIVE.handle = saved.handle||''; LIVE.name = saved.name||''; LIVE.role = saved.role||'';
-  LIVE.roomId = saved.roomId||''; LIVE.docId = saved.docId||''; LIVE.cursor = saved.cursor||0;
+  LIVE.roomId = saved.roomId||''; LIVE.docId = saved.docId||''; LIVE.roomCode = saved.roomCode||''; LIVE.cursor = saved.cursor||0;
   try{
     const hr = await fetch(LIVE.url + '/v1/health', {method:'GET', headers:{'Accept':'application/json'}});
     if(!hr.ok) throw new Error('GET /v1/health → HTTP '+hr.status);
@@ -1988,13 +2019,17 @@ function liveCardHTML(){
     h += '<p class="lc-d">Relay URL과 <b>초대 토큰(dt_inv_…)</b> 또는 <b>방 코드(rc_…)</b>를 넣으면 실제로 <code>GET /v1/health</code> + <code>POST /v1/join</code>을 호출한다. 성공해야만 배지가 LOCAL → LIVE로 바뀌고, 실패하면 서버가 돌려준 에러가 그대로 보인다. (거짓 연결 표시 없음)</p>';
     h += '<div class="lc-grid2"><div><label class="lc-lbl">Relay URL</label><input class="inp" id="liveUrl" value="'+esc(lf.url||'')+'" placeholder="http://127.0.0.1:8787 또는 https://&lt;ref&gt;.supabase.co/functions/v1/duet-relay" autocomplete="off" spellcheck="false"></div>';
     h += '<div><label class="lc-lbl">초대 토큰 / 방 코드</label><input class="inp" id="liveCode" value="'+esc(lf.code||'')+'" placeholder="dt_inv_… 또는 rc_… (초대 링크 통째로 붙여도 됨)" autocomplete="off" spellcheck="false"></div></div>';
-    h += '<div class="lc-row"><button class="btn btn-primary" data-act="live-connect" id="liveConnectBtn">'+(ui.liveBusy?'연결 확인 중…':'연결 테스트 & 입장')+'</button><span style="font-size:11px;color:var(--faint)">초대 링크에는 <code>?token=</code> 안 붙는다 · 토큰은 서버에 해시로만 저장</span></div>';
+    h += '<div class="lc-row"><button class="btn btn-primary" data-act="live-connect" id="liveConnectBtn">'+(ui.liveBusy?'연결 확인 중…':'연결 테스트 & 입장')+'</button><button class="btn btn-sm" data-act="copy-join-link" id="copyJoinLinkBtn" title="방 코드(rc_…)로 바로 입장하는 1탭 링크를 복사">'+ic('link',12)+' 사람 초대 1탭 링크 복사</button><span style="font-size:11px;color:var(--faint)">초대 링크에는 <code>?token=</code> 안 붙는다 · 토큰은 서버에 해시로만 저장</span></div>';
   } else {
     const gg = g || {};
     h += '<div class="lc-msg ok" id="liveSyncLine">'+esc(liveStatusLine())+'</div>';
     h += '<div class="lc-row"><span class="gcap '+(gg.kill_switch?'off':'on')+'">kill_switch '+(gg.kill_switch?'ON':'off')+'</span><span class="gcap">max_turns '+esc(gg.max_turns)+'</span><span class="gcap">token_budget '+(gg.tokens_used||0)+'/'+esc(gg.token_budget_cap)+'</span><span class="gcap">stop_on_consensus '+(gg.stop_on_consensus?'on':'off')+'</span>'+
       '<button class="btn btn-sm" data-act="live-kill">'+(gg.kill_switch?'정지 해제':'kill_switch 켜기')+'</button>'+
       '<span style="font-size:11px;color:var(--faint)">라이브 문서: <b style="color:var(--text)">'+esc(LIVE.docId)+'</b> · 로컬 편집(문서·룸 메시지·원장)은 Relay로 POST, 다른 AI의 MCP/HTTP 글은 3초 증분 폴링으로 새로고침 없이 표시</span></div>';
+    const rcode = currentRoomCode();
+    h += '<div class="lc-row" style="margin-top:6px">'+(rcode
+      ? '<button class="btn btn-sm" data-act="copy-join-link" id="copyJoinLinkBtn" title="누르면 이 방에 바로 입장하는 1탭 링크를 복사">'+ic('link',12)+' 사람 초대 1탭 링크 복사</button><span style="font-size:11px;color:var(--faint)">누르면 Relay URL·방 코드 입력 없이 바로 이 방에 입장: <code id="joinLinkText">'+esc(oneTapJoinLink(rcode))+'</code></span>'
+      : '<span style="font-size:11px;color:var(--faint)">사람 초대 1탭 링크는 방 코드(<code>rc_…</code>)로 입장했을 때 만들 수 있습니다</span>')+'</div>';
     h += '<hr class="lc-sep">';
     h += '<div class="lc-h"><h3 style="font-size:13px">초대 링크 생성 — 어떤 AI든 (벤더 중립)</h3><span class="gcap">MCP · OpenAPI · REST · 입붙</span></div>';
     h += '<div class="lc-d">초대할 AI를 자유 입력하세요. <b>claude, chatgpt, gemini, grok, deepseek, ollama-qwen, q-ai, pickle, my-bot</b> 모두 같은 방식으로 합류한다. handle·역할·adapter·provider가 초대와 에이전트 레지스트리에 그대로 들어간다.</div>';
@@ -2992,6 +3027,12 @@ function handleCanvasAction(act, ds, el, e){
   if(act==='download-invite'){ download('duet-invite-'+agentById(ui.inviteAgent||'a_claude').handle+'.md', inviteSnippet(), 'text/markdown;charset=utf-8'); return; }
   if(act==='download-handoff'){ const d=curDoc(); download('handoff-'+safeFileName(d?d.title:'duet')+'.md', handoffPacket(d), 'text/markdown;charset=utf-8'); return; }
   if(act==='live-connect'){ liveConnect(); return; }
+  if(act==='copy-join-link'){
+    const code = currentRoomCode();
+    if(!code){ toast('방 코드(rc_…)를 넣으면 사람 초대 1탭 링크를 복사할 수 있습니다'); return; }
+    copyText(oneTapJoinLink(code), '사람 초대 1탭 링크 복사됨 · 누르면 바로 입장 ('+code+')');
+    return;
+  }
   if(act==='live-disconnect'){ liveDisconnect(); return; }
   if(act==='live-resync'){ liveSyncOnce(); return; }
   if(act==='live-invite'){ liveCreateInvite(); return; }
@@ -3176,8 +3217,14 @@ function init(){
   bindGlobal();
   const savedLive = loadLive();
   if(savedLive && savedLive.url) ui.liveForm.url = savedLive.url;
+  const joinReq = parseJoinLink();
+  if(joinReq){
+    ui.liveForm = {url: joinReq.relay, code: joinReq.code};
+    ui.view = 'bridge'; ui.mobileTab = 'bridge'; ui.bridgeTab = 'invite';
+  }
   render();
   if(!localStorage.getItem(KEY)) persistNow();
+  if(joinReq){ liveConnect(); return; }
   if(savedLive && savedLive.enabled) liveResume();
 }
 
