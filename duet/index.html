@@ -187,6 +187,17 @@ textarea.in{height:auto;min-height:72px;padding:10px 12px;line-height:1.5;resize
 #newChip.on{display:inline-flex}
 .empty .btn{margin-top:12px}
 .mst.ok{color:var(--ok)}
+.cb{font-family:var(--mono);font-size:12.5px;line-height:1.55;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px 10px;margin:6px 0;overflow-x:auto;white-space:pre;color:var(--text);max-width:100%}
+.m.me .bub .cb{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.28);color:var(--bg)}
+@media (max-width:640px){
+  .bar-top{height:48px}
+  .bar-top .btn.sm{height:42px;padding:0 12px;font-size:13.5px}
+  .bar-top .icobtn{width:42px;height:42px}
+  .tabs button{height:42px}
+  .achip{height:34px}
+  .sheet-card .btn.sm{height:42px}
+  .pick{height:40px}
+}
 #input{flex:1;min-width:0;min-height:46px;max-height:132px;border:1px solid var(--border2);border-radius:14px;padding:11px 13px;font-size:16px;line-height:1.4;resize:none;background:var(--bg);display:block}
 #input:focus{outline:none;border-color:var(--text)}
 #input::placeholder{color:var(--faint)}
@@ -449,6 +460,19 @@ function fmt(text){
   h = h.replace(/@([A-Za-z0-9_\-가-힣]+)/g, '<span class="at">@$1</span>');
   return h;
 }
+function fmtBlocks(text){
+  const raw = String(text||'');
+  if(raw.indexOf('```') < 0) return fmt(raw);
+  const parts = raw.split('```');
+  return parts.map((p,i)=>{
+    if(i % 2 === 1){
+      const nl = p.indexOf('\n');
+      const code = (nl >= 0 ? p.slice(nl + 1) : p).replace(/\n$/, '');
+      return '<pre class="cb"><code>' + esc(code) + '</code></pre>';
+    }
+    return fmt(p);
+  }).join('');
+}
 function parseMentions(text){
   const out = new Set(); const re = /@([A-Za-z0-9_\-가-힣]+)/g; let m;
   while((m = re.exec(text||''))) out.add(m[1].toLowerCase());
@@ -530,7 +554,7 @@ function msgNode(m){
     else if(m.local) st = '<span class="mst">전송 중…</span>';
     else if(m.localOnly) st = '<span class="mst">이 기기에만 저장됨</span>';
     else st = '<span class="mst ok">✓</span>';
-    div.innerHTML = '<div class="col"><div class="bub">' + fmt(m.body) + '</div><div class="mmeta"><span class="mt">' + fmtTime(m.createdAt) + '</span> ' + st + '</div></div>';
+    div.innerHTML = '<div class="col"><div class="bub">' + fmtBlocks(m.body) + '</div><div class="mmeta"><span class="mt">' + fmtTime(m.createdAt) + '</span> ' + st + '</div></div>';
   } else {
     const long = isLong(m.body);
     const kl = KINDS[m.kind] || '';
@@ -538,8 +562,8 @@ function msgNode(m){
       '<div class="col"><div class="mmeta"><b>' + esc(name) + '</b>' + (role ? ' <span class="mrole">' + esc(role) + '</span>' : '') +
       ' <span class="mt">' + fmtTime(m.createdAt) + '</span>' + (kl ? ' <span class="mk">' + kl + '</span>' : '') + '</div>' +
       (long
-        ? '<div class="work"><div class="wh">✓ 작업 결과</div><div class="wb">' + fmt(m.body) + '</div><button class="wmore" type="button" data-act="expand">펼치기 ▾</button></div>'
-        : '<div class="bub">' + fmt(m.body) + '</div>') + '</div>';
+        ? '<div class="work"><div class="wh">✓ 작업 결과</div><div class="wb">' + fmtBlocks(m.body) + '</div><button class="wmore" type="button" data-act="expand">펼치기 ▾</button></div>'
+        : '<div class="bub">' + fmtBlocks(m.body) + '</div>') + '</div>';
   }
   return div;
 }
@@ -684,7 +708,7 @@ function blocksHTML(blocks){
   return (blocks||[]).map(b=>{
     if(!b) return '';
     if(b.type === 'h2') return '<h3>' + esc(b.text||'') + '</h3>';
-    if(b.type === 'text') return b.text ? '<p>' + fmt(b.text) + '</p>' : '';
+    if(b.type === 'text') return b.text ? '<p>' + fmtBlocks(b.text) + '</p>' : '';
     if(b.type === 'callout') return '<blockquote class="k-' + esc(b.kind||'') + '"><span class="bk">' + esc(b.kind||'메모') + '</span>' + fmt(b.text||'') + '</blockquote>';
     if(b.type === 'checklist') return '<ul>' + (b.items||[]).map(i=>'<li class="' + (i.done ? 'ok' : '') + '">' + (i.done ? '✓' : '○') + ' ' + esc(i.text||'') + '</li>').join('') + '</ul>';
     if(b.type === 'table') return '<div class="tw"><table>' + (b.rows||[]).map((r,ri)=>'<tr>' + r.map(c=>ri === 0 ? '<th>' + esc(c) + '</th>' : '<td>' + esc(c) + '</td>').join('') + '</tr>').join('') + '</table></div>';
