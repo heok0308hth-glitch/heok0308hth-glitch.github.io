@@ -1239,9 +1239,11 @@ function obStepHTML(){
         '<div class="seg" data-ai-free="' + a.id + '">' + FREEDOMS.map(f=>'<button type="button" class="' + (a.freedom === f ? 'on' : '') + '" data-free="' + f + '">' + f + '</button>').join('') + '</div>' +
         '<div class="fd">' + esc(FREEDOM_TXT[a.freedom] || '') + '</div></div>';
     }).join('');
+    const accs3 = accountsList();
+    const accLine3 = accs3.length ? '<div class="gstate ok" style="margin:0 0 10px">연결된 Google 계정: ' + esc(accs3.map(a=>a.email || a.name || 'Google 계정').join(', ')) + '</div>' : '';
     return '<div class="ob-kicker">3 / 4</div>' +
       '<h1 class="ob-h">AI를 고르고 역할을 정해 주세요</h1>' +
-      '<p class="ob-p">쓸 AI를 켜고, 각 AI가 맡을 역할과 얼마나 자유롭게 움직일지 고르세요.</p>' +
+      '<p class="ob-p">쓸 AI를 켜고, 각 AI가 맡을 역할과 얼마나 자유롭게 움직일지 고르세요.</p>' + accLine3 +
       '<datalist id="rolePresets">' + ROLE_PRESETS.map(r=>'<option value="' + r + '"></option>').join('') + '</datalist>' +
       '<div class="picks" id="obAis">' + picks + '</div>' +
       '<div id="obAiCfg">' + (cfgs || '<div class="ob-note">아직 고른 AI가 없어요. 위에서 골라 주세요.</div>') + '</div>';
