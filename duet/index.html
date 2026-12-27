@@ -575,10 +575,11 @@ pre.code{
 .lc-h h3{font-size:13.5px;font-weight:620;margin:0;letter-spacing:0}
 .lc-h .sp{margin-left:auto;display:flex;gap:4px;align-items:center;flex-wrap:wrap}
 .lc-d{font-size:12px;color:var(--muted);margin:4px 0 0;line-height:1.6;max-width:700px}
-.lc-grid2{display:grid;grid-template-columns:1.1fr 1fr;gap:8px;margin-top:10px}
-.lc-grid4{display:grid;grid-template-columns:1fr 1fr 1fr 108px;gap:8px;margin-top:10px}
-.lc-grid4b{display:grid;grid-template-columns:1fr 1fr 1fr 108px;gap:8px;margin-top:8px}
-.livecard .inp{width:100%;height:32px;font-size:12.5px}
+.lc-grid2{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:8px;margin-top:10px}
+.lc-grid4{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) 108px;gap:8px;margin-top:10px}
+.lc-grid4b{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) 108px;gap:8px;margin-top:8px}
+.lc-grid2>div,.lc-grid4>div,.lc-grid4b>div{min-width:0}
+.livecard .inp{width:100%;height:32px;font-size:12.5px;min-width:0}
 .lc-lbl{display:block;font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:var(--faint);font-weight:600;margin-bottom:3px}
 .lc-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:9px}
 .lc-msg{font-size:11.5px;color:var(--muted);margin-top:7px;line-height:1.5;word-break:break-word}
@@ -602,7 +603,8 @@ pre.code{
   #dock{width:310px;flex-basis:310px}
   .docwrap,.viewwrap{padding-left:24px;padding-right:24px}
 }
-@media (max-width:860px){
+/* mobile layout: narrow viewports AND phones whose in-app browser ignores the viewport meta (html.mforce) */
+@media (max-width:1024px){
   body{font-size:14px}
   #sidebar{
     position:fixed;left:0;top:0;bottom:58px;transform:translateX(-100%);transition:transform .18s ease;
@@ -671,7 +673,125 @@ pre.code{
   .card-h .cd{order:4;flex-basis:100%;max-width:100%;text-align:left;margin-left:0;margin-top:2px}
   #selbtn{height:34px}
   .sec{padding-top:14px}
+
+  /* ---- mobile touch target & bridge hardening (2026-12-27) ---- */
+  html,body{max-width:100%;overflow-x:hidden}
+  #canvas{overflow-x:hidden}
+  .viewwrap,.docwrap{max-width:100%}
+  .lc-grid2,.lc-grid4,.lc-grid4b{grid-template-columns:minmax(0,1fr)}
+  .lc-grid2>div,.lc-grid4>div,.lc-grid4b>div{min-width:0}
+  .livecard{padding:12px 12px}
+  .livecard .inp,.livecard select.inp,#liveUrl,#liveCode,#invHandle,#invName,#invRole,#invProvider,#invUses{width:100%;min-width:0;height:46px;min-height:46px;font-size:16px}
+  #liveUrl,#liveCode{font-family:var(--mono);font-size:16px;letter-spacing:0}
+  .btn,.btn-sm{min-height:44px;height:auto;padding-top:8px;padding-bottom:8px;font-size:13.5px}
+  .btn-sm{font-size:12.5px}
+  .iconbtn{height:44px;min-width:44px}
+  .lc-row{gap:8px}
+  .lc-row .btn{flex:1 1 auto}
+  .lc-row .gcap{align-self:center}
+  .tabline button{height:44px;font-size:13px}
+  .filters button{height:40px}
+  .agentrow .chip{height:36px;padding:0 8px;font-size:12px}
+  .msg-a button{height:40px;font-size:12px}
+  .navitem{height:44px}
+  .docrow{height:44px}
+  .pal-item{height:44px}
+  .lc-msg{font-size:12.5px}
+  .lc-snip pre.code{max-height:220px}
 }
+/* same rules when the layout viewport is wide (KakaoTalk/WebView) but the device is a phone */
+html.mforce body{font-size:14px}
+html.mforce #sidebar{
+    position:fixed;left:0;top:0;bottom:58px;transform:translateX(-100%);transition:transform .18s ease;
+    box-shadow:var(--shadow);width:280px;flex-basis:280px;z-index:60;
+  }
+html.mforce body.drawer #sidebar{transform:translateX(0)}
+html.mforce .ws-btn{display:grid}
+html.mforce #dock{
+    position:fixed;left:0;right:0;top:50px;bottom:58px;width:auto;flex-basis:auto;border-left:none;z-index:25;
+    display:none;
+  }
+html.mforce body.mtab-room #dock{display:flex}
+html.mforce body.mtab-room #canvas{display:none}
+html.mforce #tabbar{
+    display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:0;right:0;bottom:0;height:58px;
+    background:var(--bg);border-top:1px solid var(--border);z-index:50;padding-bottom:env(safe-area-inset-bottom);
+  }
+html.mforce #tabbar button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:10.5px;color:var(--faint);position:relative}
+html.mforce #tabbar button.on{color:var(--text)}
+html.mforce #tabbar button.on::after{content:"";position:absolute;top:0;width:22px;height:2px;background:var(--text);border-radius:0 0 2px 2px}
+html.mforce #app{padding-bottom:58px}
+html.mforce #canvas{padding-bottom:0}
+html.mforce .docwrap{padding:18px 15px 100px}
+html.mforce .viewwrap{padding:18px 15px 96px}
+html.mforce .title-input{font-size:24px}
+html.mforce #topbar{height:50px;flex-basis:50px;padding:0 6px 0 8px;gap:2px}
+html.mforce .crumbs b{max-width:44vw;font-size:12.5px}
+html.mforce .saveflag{display:none}
+html.mforce .doc-actions .lbl{display:none}
+html.mforce .iconbtn{height:36px;min-width:36px;padding:0 6px}
+html.mforce .btn{height:36px;padding:0 11px}
+html.mforce .btn-sm{height:30px}
+html.mforce .field{font-size:16px;line-height:1.7}
+html.mforce .checkrow .field{font-size:15px}
+html.mforce .inp{height:38px;font-size:16px}
+html.mforce textarea.inp{font-size:15px}
+html.mforce .comp-box textarea{font-size:16px}
+html.mforce .doc-meta select{height:30px;font-size:12px}
+html.mforce .ownerpill{height:30px;padding:0 24px 0 7px}
+html.mforce .ownerpill select{height:28px;max-width:160px}
+html.mforce .block{padding-right:34px}
+html.mforce .block-tools{display:flex;position:absolute;right:0;top:0;border:none;background:transparent;padding:0;overflow:visible;opacity:.5}
+html.mforce .block:hover .block-tools,html.mforce .block:focus-within .block-tools{opacity:1}
+html.mforce .block-tools button{display:none}
+html.mforce .block-tools .more-btn{display:grid;width:32px;height:32px;background:var(--bg);border:1px solid var(--border);border-radius:5px;color:var(--muted)}
+html.mforce .fieldgrid{grid-template-columns:1fr}
+html.mforce .lhead{display:none}
+html.mforce .ltable{border:none;border-radius:0;overflow:visible}
+html.mforce .lrow{display:none}
+html.mforce .lcards{display:flex}
+html.mforce .dockhead{padding:8px 10px 6px}
+html.mforce .roomscroll{padding:6px 10px 4px}
+html.mforce .msg-a button{height:32px;font-size:11.5px;padding:0 6px}
+html.mforce .navitem{height:38px;font-size:14px}
+html.mforce .docrow{height:38px;font-size:13.5px}
+html.mforce #toast{bottom:76px}
+html.mforce .vtitle{font-size:21px}
+html.mforce .tabline{overflow-x:auto}
+html.mforce .pal-in{padding:12px}
+html.mforce .pal-item{height:38px;font-size:13.5px}
+html.mforce .agrow{grid-template-columns:1fr 1fr 30px}
+html.mforce .agrow .inp:nth-child(3){grid-column:1;grid-row:2}
+html.mforce .lc-grid2,html.mforce .lc-grid4,html.mforce .lc-grid4b{grid-template-columns:1fr}
+html.mforce pre.code{white-space:pre-wrap;word-break:break-word;font-size:11px}
+html.mforce .card-h{flex-wrap:wrap;align-items:center}
+html.mforce .card-h .cd{order:4;flex-basis:100%;max-width:100%;text-align:left;margin-left:0;margin-top:2px}
+html.mforce #selbtn{height:34px}
+html.mforce .sec{padding-top:14px}
+html.mforce,html.mforce body{max-width:100%;overflow-x:hidden}
+html.mforce #canvas{overflow-x:hidden}
+html.mforce .viewwrap,html.mforce .docwrap{max-width:100%}
+html.mforce .lc-grid2,html.mforce .lc-grid4,html.mforce .lc-grid4b{grid-template-columns:minmax(0,1fr)}
+html.mforce .lc-grid2>div,html.mforce .lc-grid4>div,html.mforce .lc-grid4b>div{min-width:0}
+html.mforce .livecard{padding:12px 12px}
+html.mforce .livecard .inp,html.mforce .livecard select.inp,html.mforce #liveUrl,html.mforce #liveCode,html.mforce #invHandle,html.mforce #invName,html.mforce #invRole,html.mforce #invProvider,html.mforce #invUses{width:100%;min-width:0;height:46px;min-height:46px;font-size:16px}
+html.mforce #liveUrl,html.mforce #liveCode{font-family:var(--mono);font-size:16px;letter-spacing:0}
+html.mforce .btn,html.mforce .btn-sm{min-height:44px;height:auto;padding-top:8px;padding-bottom:8px;font-size:13.5px}
+html.mforce .btn-sm{font-size:12.5px}
+html.mforce .iconbtn{height:44px;min-width:44px}
+html.mforce .lc-row{gap:8px}
+html.mforce .lc-row .btn{flex:1 1 auto}
+html.mforce .lc-row .gcap{align-self:center}
+html.mforce .tabline button{height:44px;font-size:13px}
+html.mforce .filters button{height:40px}
+html.mforce .agentrow .chip{height:36px;padding:0 8px;font-size:12px}
+html.mforce .msg-a button{height:40px;font-size:12px}
+html.mforce .navitem{height:44px}
+html.mforce .docrow{height:44px}
+html.mforce .pal-item{height:44px}
+html.mforce .lc-msg{font-size:12.5px}
+html.mforce .lc-snip pre.code{max-height:220px}
+
 @media (max-width:420px){
   .filters button{font-size:10.5px}
   .doc-meta{gap:4px}
@@ -679,6 +799,27 @@ pre.code{
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
+<script>
+/* Phone layout guard: some in-app browsers (KakaoTalk/WebView) report a wide layout viewport on a phone.
+   screen short side (CSS px) + touch/UA decides it, so the single-column mobile UI always applies. */
+(function(){
+  var d=document.documentElement;
+  function upd(){
+    var sw=1e4, sh=1e4;
+    try{ sw=screen.width||1e4; sh=screen.height||1e4; }catch(e){}
+    var shortSide=Math.min(sw,sh);
+    var coarse=false; try{ coarse=window.matchMedia('(pointer: coarse)').matches; }catch(e){}
+    var touch=(navigator.maxTouchPoints||0)>0 || ('ontouchstart' in window);
+    var ua=String(navigator.userAgent||'');
+    var uaPhone=/Android.*Mobile|iPhone|iPod|Windows Phone/i.test(ua);
+    d.classList.toggle('mforce', !!(shortSide<=600 && (coarse||touch||uaPhone)) || uaPhone);
+  }
+  upd();
+  window.addEventListener('resize', upd);
+  window.addEventListener('orientationchange', upd);
+  try{ window.matchMedia('(pointer: coarse)').addEventListener('change', upd); }catch(e){}
+})();
+</script>
 </head>
 <body>
 <div id="app">
@@ -886,10 +1027,11 @@ let ui = {
   docId:null, view:'doc', mobileTab:'doc', dockOpen:true, mdView:false,
   roomFilter:'all', roomDocOnly:true, paletteOpen:false, bridgeTab:'invite',
   ledgerFilter:'ALL', ledgerSort:'score', docQuery:'', sender:'a_you', mtype:'proposal',
-  pendingFocus:null, mention:null, pasteItems:null, pasteSender:'a_claude', pasteTarget:'both', replyTo:null
+  pendingFocus:null, mention:null, pasteItems:null, pasteSender:'a_claude', pasteTarget:'both', replyTo:null,
+  deferRender:false, deferDock:false
 };
-const mobileMQ = window.matchMedia('(max-width: 860px)');
-const isMobile = () => mobileMQ.matches;
+const mobileMQ = window.matchMedia('(max-width: 1024px)');
+const isMobile = () => mobileMQ.matches || document.documentElement.classList.contains('mforce');
 
 function migrate(d){
   const base = seed();
@@ -1647,6 +1789,7 @@ function normalizeRelayUrl(u){
 /* ---------- 1-tap join link: #join=rc_xxxxxxxx (or ?join=rc_xxxxxxxx&relay=https://...) ---------- */
 const DUET_ONE_TAP_BASE = 'https://heok0308hth-glitch.github.io/duet/';
 const DUET_DEFAULT_RELAY = 'https://rbdlsyuycdjuxpukhswb.supabase.co/functions/v1/duet-relay';
+const DUET_PUBLIC_ROOM_CODE = 'rc_fe573e6c'; // public room code of room_doc_round1 (no secret token)
 function parseJoinLink(){
   let raw = '', relay = '';
   try{
@@ -1667,7 +1810,7 @@ function parseJoinLink(){
   const url = relay ? normalizeRelayUrl(relay) : DUET_DEFAULT_RELAY;
   return {code: code, relay: /^https?:\/\//i.test(url) ? url : DUET_DEFAULT_RELAY};
 }
-function oneTapJoinLink(code){ return DUET_ONE_TAP_BASE + '#join=' + encodeURIComponent(code || ''); }
+function oneTapJoinLink(code){ return DUET_ONE_TAP_BASE + '?join=' + encodeURIComponent(code || ''); }
 function currentRoomCode(){
   if(/^rc_[A-Za-z0-9_-]+$/.test(String(LIVE.roomCode||''))) return LIVE.roomCode;
   const c = String(((ui.liveForm||{}).code)||'').trim();
@@ -1681,6 +1824,41 @@ function ensureAgentForHandle(handle, name, role, adapter, provider){
   if(!a){ a = {id: uid('a'), handle:h, name: name||h, role: role||'AI Agent', adapter: adapter||null, provider: provider||null}; S.agents.push(a); persist(); }
   else { if(adapter && !a.adapter) a.adapter = adapter; if(provider && !a.provider) a.provider = provider; }
   return a;
+}
+/* ---------- input safety helpers (mobile focus/value must survive every render) ---------- */
+function isEditingField(){
+  const ae = document.activeElement;
+  if(!ae) return false;
+  if(ae.isContentEditable) return true;
+  return /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName) && !ae.closest('#palette') && !ae.closest('#modal');
+}
+/* DOM → state: never lose what is typed even if a re-render happens mid-edit */
+function syncLiveFormFromDom(){
+  const u = $('#liveUrl'), c = $('#liveCode');
+  if((u || c) && !ui.liveForm) ui.liveForm = {url:DUET_DEFAULT_RELAY, code:''};
+  if(u && u.isConnected){ ui.liveForm.url = u.value; }
+  if(c && c.isConnected){ ui.liveForm.code = c.value; }
+  const a = $('#invHandle');
+  if(a && a.isConnected && ui.invForm){ ui.invForm.handle = a.value; }
+}
+/* render that never destroys a focused input field; defers until focus leaves */
+function renderSafe(){
+  if(isEditingField()){ ui.deferRender = true; return false; }
+  const c = $('#canvas'); const sc = c ? c.scrollTop : 0;
+  ui.deferRender = false;
+  render();
+  if(c) c.scrollTop = sc;
+  return true;
+}
+function flushDeferred(attempt){
+  attempt = attempt || 0;
+  if(isEditingField()) return;
+  const ae = document.activeElement;
+  if(attempt < 6 && ae && /^(BUTTON|A|SELECT)$/.test(ae.tagName) && ae.closest && ae.closest('#canvas,#dock')){
+    setTimeout(()=>flushDeferred(attempt+1), 400); return; // let the tap on that button finish first
+  }
+  if(ui.deferDock){ ui.deferDock = false; renderDock(); }
+  if(ui.deferRender){ ui.deferRender = false; LIVE.pendingRender = false; const c = $('#canvas'); const sc = c ? c.scrollTop : 0; render(); if(c) c.scrollTop = sc; }
 }
 async function liveFetch(path, opts, tokenOverride){
   opts = opts || {};
@@ -1763,12 +1941,15 @@ async function applySyncEvents(events, newCursor){
     else if(ev.type==='room.guards'){ if(p.guards && ev.room_id===LIVE.roomId) LIVE.guards = p.guards; }
   });
   if(typeof newCursor==='number' && newCursor > LIVE.cursor){ LIVE.cursor = newCursor; saveLive(); }
-  if(msgs){ renderDock(); updateSideSync(); }
-  if(docs || ledger || agents){
+  if(msgs){
     const ae = document.activeElement;
-    const editing = ae && (ae.tagName==='INPUT' || ae.tagName==='TEXTAREA' || ae.isContentEditable) && ae.closest && ae.closest('#canvas');
-    if(editing) LIVE.pendingRender = true;
-    else { const c = $('#canvas'); const sc = c ? c.scrollTop : 0; render(); if(c) c.scrollTop = sc; }
+    if(ae && ae.id==='composerText') ui.deferDock = true; else renderDock();
+    updateSideSync();
+  }
+  if(docs || ledger || agents){
+    const c = $('#canvas'); const sc = c ? c.scrollTop : 0;
+    if(isEditingField()){ ui.deferRender = true; LIVE.pendingRender = true; }
+    else { render(); if(c) c.scrollTop = sc; }
   }
   persist();
   return {msgs, docs, ledger};
@@ -1840,23 +2021,30 @@ async function liveTick(){
   const wasDegraded = LIVE.degraded;
   try{
     const r = await liveFetch('/v1/sync?since='+LIVE.cursor);
-    if(r.status===401 || r.status===403){ LIVE.degraded = true; LIVE.online = false; LIVE.lastError = '인증 만료 ('+r.status+')'; stopLivePolling(); render(); toast('LIVE 인증이 만료됐습니다 — 연동 허브에서 다시 연결하세요'); return; }
+    if(r.status===401 || r.status===403){ LIVE.degraded = true; LIVE.online = false; LIVE.lastError = '인증 만료 ('+r.status+')'; stopLivePolling(); renderSafe(); toast('LIVE 인증이 만료됐습니다 — 연동 허브에서 다시 연결하세요'); return; }
     if(!r.ok) throw new Error('sync HTTP '+r.status);
     const d = await r.json();
     LIVE.fails = 0; LIVE.degraded = false; LIVE.online = true; LIVE.lastError = ''; LIVE.lastSyncAt = new Date();
     await applySyncEvents(d.events||[], d.cursor||LIVE.cursor);
-    if(wasDegraded){ toast('Relay 재연결됨'); render(); }
+    if(wasDegraded){ toast('Relay 재연결됨'); renderSafe(); }
     else if(ui.view==='bridge'){ const s = $('#liveSyncLine'); if(s) s.textContent = liveStatusLine(); }
   }catch(e){
     LIVE.fails++; LIVE.degraded = true; LIVE.lastError = String(e.message||e);
-    if(LIVE.fails===1){ toast('Relay 연결이 끊겼습니다 — 재시도 중'); if(ui.view==='bridge'){ render(); } }
+    if(LIVE.fails===1){ toast('Relay 연결이 끊겼습니다 — 재시도 중'); if(ui.view==='bridge'){ renderSafe(); } }
   } finally { LIVE.busy = false; }
 }
-async function liveSyncOnce(){ try{ await liveTick(); if(ui.view==='bridge') render(); toast('동기화 완료'+(LIVE.cursor?' · cursor '+LIVE.cursor:'')); }catch(e){} }
+async function liveSyncOnce(){ try{ await liveTick(); if(ui.view==='bridge') renderSafe(); toast('동기화 완료'+(LIVE.cursor?' · cursor '+LIVE.cursor:'')); }catch(e){} }
 function liveStatusLine(){ return '연결됨 · '+LIVE.url+' · '+LIVE.roomId+' · @'+LIVE.handle+' ('+(LIVE.role||'')+') · 동기화 '+(LIVE.lastSyncAt?hhmmss(LIVE.lastSyncAt):'—')+' · cursor '+LIVE.cursor; }
 
 /* ---------- connect / disconnect / resume ---------- */
+function quickJoinRoom(){
+  syncLiveFormFromDom();
+  ui.liveForm = {url: DUET_DEFAULT_RELAY, code: DUET_PUBLIC_ROOM_CODE};
+  render();
+  liveConnect();
+}
 async function liveConnect(){
+  syncLiveFormFromDom();
   const f = ui.liveForm || {};
   let raw = String(f.url||'').trim();
   let code = String(f.code||'').trim();
@@ -1945,11 +2133,11 @@ async function liveResume(){
     }catch(e){}
     LIVE.lastSyncAt = new Date();
     startLivePolling();
-    render(); toast('LIVE 재연결됨 · '+LIVE.roomId);
+    renderSafe(); toast('LIVE 재연결됨 · '+LIVE.roomId);
   }catch(e){
     LIVE.mode = false; LIVE.online = false;
     ui.liveMsg = {t:'저장된 연결 복구 실패: '+(e.message||e)+' — 초대 토큰/방 코드로 다시 연결하세요.', cls:'err'};
-    saveLive(false); render();
+    saveLive(false); renderSafe();
   }
 }
 async function liveSetGuards(patch){
@@ -1957,7 +2145,7 @@ async function liveSetGuards(patch){
   try{
     const r = await liveFetch('/v1/rooms/'+encodeURIComponent(LIVE.roomId)+'/guards', {method:'PATCH', body: patch});
     const j = await r.json().catch(()=>({}));
-    if(r.ok && j.room){ LIVE.guards = j.room.guards; toast('가드 변경됨 · '+JSON.stringify(patch)); render(); }
+    if(r.ok && j.room){ LIVE.guards = j.room.guards; toast('가드 변경됨 · '+JSON.stringify(patch)); renderSafe(); }
     else toast('가드 변경 실패: '+(j.message||j.error||('HTTP '+r.status)));
   }catch(e){ toast('가드 변경 실패: '+(e.message||e)); }
 }
@@ -2008,7 +2196,9 @@ function liveInviteHTML(){
 }
 function liveCardHTML(){
   const on = liveIsOn();
-  const lf = ui.liveForm || (ui.liveForm = {url:'http://127.0.0.1:8787', code:''});
+  if(!ui.liveForm) ui.liveForm = {url:DUET_DEFAULT_RELAY, code:''};
+  if(!ui.liveForm.url) ui.liveForm.url = DUET_DEFAULT_RELAY;
+  const lf = ui.liveForm;
   const iv = ui.invForm || (ui.invForm = {handle:'', name:'', role:'', adapter:'mcp', provider:'', expires_in:'24h', max_uses:'1'});
   const g = LIVE.guards || {};
   let h = '<div class="livecard'+(on?' on':'')+'" id="liveCard">';
@@ -2017,9 +2207,10 @@ function liveCardHTML(){
   h += '<span class="sp">'+(on ? '<button class="btn btn-sm" data-act="live-resync">'+ic('spark',12)+' 지금 동기화</button><button class="btn btn-sm" data-act="live-disconnect" id="liveDisconnectBtn">오프라인 복귀</button>' : '')+'</span></div>';
   if(!on){
     h += '<p class="lc-d">Relay URL과 <b>초대 토큰(dt_inv_…)</b> 또는 <b>방 코드(rc_…)</b>를 넣으면 실제로 <code>GET /v1/health</code> + <code>POST /v1/join</code>을 호출한다. 성공해야만 배지가 LOCAL → LIVE로 바뀌고, 실패하면 서버가 돌려준 에러가 그대로 보인다. (거짓 연결 표시 없음)</p>';
-    h += '<div class="lc-grid2"><div><label class="lc-lbl">Relay URL</label><input class="inp" id="liveUrl" value="'+esc(lf.url||'')+'" placeholder="http://127.0.0.1:8787 또는 https://&lt;ref&gt;.supabase.co/functions/v1/duet-relay" autocomplete="off" spellcheck="false"></div>';
-    h += '<div><label class="lc-lbl">초대 토큰 / 방 코드</label><input class="inp" id="liveCode" value="'+esc(lf.code||'')+'" placeholder="dt_inv_… 또는 rc_… (초대 링크 통째로 붙여도 됨)" autocomplete="off" spellcheck="false"></div></div>';
-    h += '<div class="lc-row"><button class="btn btn-primary" data-act="live-connect" id="liveConnectBtn">'+(ui.liveBusy?'연결 확인 중…':'연결 테스트 & 입장')+'</button><button class="btn btn-sm" data-act="copy-join-link" id="copyJoinLinkBtn" title="방 코드(rc_…)로 바로 입장하는 1탭 링크를 복사">'+ic('link',12)+' 사람 초대 1탭 링크 복사</button><span style="font-size:11px;color:var(--faint)">초대 링크에는 <code>?token=</code> 안 붙는다 · 토큰은 서버에 해시로만 저장</span></div>';
+    h += '<div class="lc-grid2"><div><label class="lc-lbl">Relay URL</label><input class="inp" id="liveUrl" value="'+esc(lf.url||'')+'" placeholder="https://&lt;ref&gt;.supabase.co/functions/v1/duet-relay" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="url"></div>';
+    h += '<div><label class="lc-lbl">초대 토큰 / 방 코드</label><input class="inp" id="liveCode" value="'+esc(lf.code||'')+'" placeholder="dt_inv_… 또는 rc_… (초대 링크 통째로 붙여도 됨)" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go"></div></div>';
+    h += '<div class="lc-row"><button class="btn btn-primary" data-act="live-connect" id="liveConnectBtn">'+(ui.liveBusy?'연결 확인 중…':'연결 테스트 & 입장')+'</button><button class="btn btn-sm" data-act="live-quick-join" id="liveQuickJoinBtn" title="공개 방 코드로 바로 입장 (비밀 토큰 없음)">'+ic('spark',12)+' 빠른 입장 · '+DUET_PUBLIC_ROOM_CODE+'</button><button class="btn btn-sm" data-act="copy-join-link" id="copyJoinLinkBtn" title="방 코드(rc_…)로 바로 입장하는 1탭 링크를 복사">'+ic('link',12)+' 사람 초대 1탭 링크 복사</button></div>';
+    h += '<div style="font-size:11px;color:var(--faint);margin-top:6px;line-height:1.5">초대 링크에는 <code>?token=</code> 안 붙는다 · 토큰은 서버에 해시로만 저장</div>';
   } else {
     const gg = g || {};
     h += '<div class="lc-msg ok" id="liveSyncLine">'+esc(liveStatusLine())+'</div>';
@@ -2105,7 +2296,7 @@ function buildSources(){
       duet:{
         command:'python3',
         args:['./mcp/duet_mcp_stdio.py'],
-        env:{ DUET_RELAY_URL:'http://127.0.0.1:8787', DUET_INVITE_TOKEN:'dt_inv_...' }
+        env:{ DUET_RELAY_URL:'https://<ref>.supabase.co/functions/v1/duet-relay', DUET_INVITE_TOKEN:'dt_inv_...' }
       }
     }
   }, null, 2);
@@ -2798,6 +2989,9 @@ function bindGlobal(){
   canvas.addEventListener('click', onCanvasClick);
   canvas.addEventListener('input', onCanvasInput);
   canvas.addEventListener('change', onCanvasChange);
+  canvas.addEventListener('keydown', e=>{
+    if((e.target.id==='liveCode' || e.target.id==='liveUrl') && e.key==='Enter'){ e.preventDefault(); liveConnect(); }
+  });
 
   /* dock delegation */
   const dock = $('#dock');
@@ -2901,8 +3095,24 @@ function bindGlobal(){
   });
 
   /* resize */
-  let rz=null;
-  window.addEventListener('resize', ()=>{ clearTimeout(rz); rz=setTimeout(()=>{ if(!isMobile() && ui.mobileTab==='room') ui.mobileTab='doc'; render(); }, 160); });
+  /* resize: re-render ONLY when the layout mode (desktop <-> mobile) or the width really changed.
+     Height-only changes (soft keyboard open/close) must never rebuild the DOM — that stole focus
+     and closed the keyboard while typing in mobile inputs ("눌려도 다시 사라져"). */
+  let rz=null, rzW=window.innerWidth, rzMob=isMobile();
+  const onLayoutMaybeChanged=()=>{
+    clearTimeout(rz);
+    rz=setTimeout(()=>{
+      const w=window.innerWidth, mob=isMobile();
+      if(w===rzW && mob===rzMob) return;
+      rzW=w; rzMob=mob;
+      if(isEditingField()){ ui.deferRender=true; return; }
+      if(!mob && ui.mobileTab==='room') ui.mobileTab='doc';
+      render();
+    }, 200);
+  };
+  window.addEventListener('resize', onLayoutMaybeChanged);
+  window.addEventListener('orientationchange', onLayoutMaybeChanged);
+  document.addEventListener('focusout', ()=>setTimeout(()=>flushDeferred(0), 240));
 
   /* flush pending writes when the tab is hidden or closed */
   const flush = ()=>{ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} };
@@ -3027,6 +3237,7 @@ function handleCanvasAction(act, ds, el, e){
   if(act==='download-invite'){ download('duet-invite-'+agentById(ui.inviteAgent||'a_claude').handle+'.md', inviteSnippet(), 'text/markdown;charset=utf-8'); return; }
   if(act==='download-handoff'){ const d=curDoc(); download('handoff-'+safeFileName(d?d.title:'duet')+'.md', handoffPacket(d), 'text/markdown;charset=utf-8'); return; }
   if(act==='live-connect'){ liveConnect(); return; }
+  if(act==='live-quick-join'){ quickJoinRoom(); return; }
   if(act==='copy-join-link'){
     const code = currentRoomCode();
     if(!code){ toast('방 코드(rc_…)를 넣으면 사람 초대 1탭 링크를 복사할 수 있습니다'); return; }
@@ -3210,13 +3421,13 @@ function init(){
   ui.sender = S.settings.lastSender || 'a_you';
   ui.mtype = S.settings.lastType || 'proposal';
   ui.inviteCtx = true; ui.inviteAgent = 'a_claude';
-  ui.liveForm = {url:'http://127.0.0.1:8787', code:''};
+  ui.liveForm = {url:DUET_DEFAULT_RELAY, code:''};
   ui.invForm = {handle:'', name:'', role:'', adapter:'mcp', provider:'', expires_in:'24h', max_uses:'1'};
   ui.liveMsg = null; ui.liveInvite = null; ui.liveBusy = false;
   buildSources();
   bindGlobal();
   const savedLive = loadLive();
-  if(savedLive && savedLive.url) ui.liveForm.url = savedLive.url;
+  if(savedLive && savedLive.url && !/^(https?:\/\/)?(127\.0\.0\.1|localhost)(:|\/|$)/i.test(String(savedLive.url).trim())) ui.liveForm.url = savedLive.url;
   const joinReq = parseJoinLink();
   if(joinReq){
     ui.liveForm = {url: joinReq.relay, code: joinReq.code};
