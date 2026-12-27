@@ -566,6 +566,33 @@ pre.code{
 .agrow .rm:hover{background:var(--danger-bg);color:var(--danger)}
 .agrow .rm[disabled]{opacity:.25;pointer-events:none}
 
+/* ============ LIVE SYNC (v0.2) ============ */
+.chip.live{font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;color:var(--ok);background:var(--ok-bg)}
+.chip.live.degraded{color:var(--warn);background:var(--warn-bg)}
+.livecard{border:1px solid var(--border);border-radius:var(--r-lg);background:var(--bg);padding:14px 15px;margin-bottom:16px}
+.livecard.on{border-color:var(--border-strong)}
+.lc-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.lc-h h3{font-size:13.5px;font-weight:620;margin:0;letter-spacing:0}
+.lc-h .sp{margin-left:auto;display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+.lc-d{font-size:12px;color:var(--muted);margin:4px 0 0;line-height:1.6;max-width:700px}
+.lc-grid2{display:grid;grid-template-columns:1.1fr 1fr;gap:8px;margin-top:10px}
+.lc-grid4{display:grid;grid-template-columns:1fr 1fr 1fr 108px;gap:8px;margin-top:10px}
+.lc-grid4b{display:grid;grid-template-columns:1fr 1fr 1fr 108px;gap:8px;margin-top:8px}
+.livecard .inp{width:100%;height:32px;font-size:12.5px}
+.lc-lbl{display:block;font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:var(--faint);font-weight:600;margin-bottom:3px}
+.lc-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:9px}
+.lc-msg{font-size:11.5px;color:var(--muted);margin-top:7px;line-height:1.5;word-break:break-word}
+.lc-msg.err{color:var(--danger)}
+.lc-msg.ok{color:var(--ok)}
+.lc-sep{border:none;border-top:1px solid var(--border);margin:13px 0 11px}
+.lc-snip{margin-top:8px}
+.lc-snip-h{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted);margin-bottom:3px}
+.lc-snip-h .sp{margin-left:auto}
+.lc-snip pre.code{margin:0;max-height:190px}
+.gcap{font-family:var(--mono);font-size:10px;letter-spacing:.03em;color:var(--muted);background:var(--chip);padding:1px 5px;border-radius:3px}
+.gcap.off{background:var(--warn-bg);color:var(--warn)}
+.gcap.on{background:var(--ok-bg);color:var(--ok)}
+
 /* ============ responsive ============ */
 @media (max-width:1180px){
   #dock{width:340px;flex-basis:340px}
@@ -638,6 +665,7 @@ pre.code{
   .pal-item{height:38px;font-size:13.5px}
   .agrow{grid-template-columns:1fr 1fr 30px}
   .agrow .inp:nth-child(3){grid-column:1;grid-row:2}
+  .lc-grid2,.lc-grid4,.lc-grid4b{grid-template-columns:1fr}
   pre.code{white-space:pre-wrap;word-break:break-word;font-size:11px}
   .card-h{flex-wrap:wrap;align-items:center}
   .card-h .cd{order:4;flex-basis:100%;max-width:100%;text-align:left;margin-left:0;margin-top:2px}
@@ -721,7 +749,17 @@ const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<'
 const uid = p => (p||'id') + '_' + Math.random().toString(36).slice(2, 9);
 const nowISO = () => new Date().toISOString();
 const KEY = 'duet.workspace.v1';
+const KEY_LIVE = 'duet.live.v1';
 const VERSION = 1;
+
+/* LIVE connection state. mode=true only after a real GET /v1/health + POST /v1/join succeeded. */
+const LIVE = { mode:false, online:false, degraded:false, busy:false, url:'', token:'', handle:'', name:'', role:'', roomId:'', docId:'', cursor:0, guards:null, timer:null, fails:0, lastSyncAt:null, lastError:'', pendingRender:false };
+const liveIsOn = () => !!(LIVE.mode && LIVE.token);
+const liveReady = () => !!(LIVE.mode && LIVE.token && LIVE.online);
+function liveBadge(kind){
+  if(liveIsOn()) return '<span class="chip live'+(LIVE.degraded?' degraded':'')+'">'+(kind==='full' ? ('LIVE · '+esc(LIVE.roomId||'relay')+(LIVE.degraded?' · 재연결 중':'')) : (LIVE.degraded?'LIVE · 재연결 중':'LIVE'))+'</span>';
+  return '<span class="chip local">'+(kind==='full'?'LOCAL MODE':'LOCAL')+'</span>';
+}
 
 const P = {
   plus:'M8 3.3v9.4M3.3 8h9.4',
@@ -757,7 +795,7 @@ function ic(name, size){ return '<svg class="ic" width="'+(size||15)+'" height="
 
 /* ---------------- constants ---------------- */
 const STATUSES = ['DRAFT','READY_FOR_CLAUDE','IN_REVIEW','VERIFIED','KILLED'];
-const STATUS_KO = {DRAFT:'초안', READY_FOR_CLAUDE:'클로드 대기', IN_REVIEW:'검토 중', VERIFIED:'검증됨', KILLED:'폐기'};
+const STATUS_KO = {DRAFT:'초안', READY_FOR_CLAUDE:'AI 대기', IN_REVIEW:'검토 중', VERIFIED:'검증됨', KILLED:'폐기'};
 const TYPES = [
   {id:'proposal', label:'제안'},
   {id:'attack', label:'반론 / Kill'},
@@ -866,6 +904,7 @@ function migrate(d){
   d.request = typeof d.request === 'string' ? d.request : DEFAULT_REQUEST;
   d.docs.forEach(doc => {
     doc.blocks = Array.isArray(doc.blocks) ? doc.blocks : [];
+    if(doc.status === 'READY_FOR_AI') doc.status = 'READY_FOR_CLAUDE'; // vendor-neutral alias → stored enum (compat)
     doc.status = STATUSES.indexOf(doc.status) >= 0 ? doc.status : 'DRAFT';
     doc.ownerId = doc.ownerId || (d.agents[0] && d.agents[0].id);
     doc.blocks.forEach(b => { if(b.type==='checklist') b.items = Array.isArray(b.items)?b.items:[]; if(b.type==='table') b.rows = Array.isArray(b.rows)&&b.rows.length?b.rows:[['',''],['','']]; });
@@ -904,6 +943,7 @@ function updateSaveFlag(){
 
 /* ---------------- helpers ---------------- */
 function hhmm(iso){ const d=new Date(iso); return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); }
+function hhmmss(d){ d = d instanceof Date ? d : new Date(d); return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+':'+String(d.getSeconds()).padStart(2,'0'); }
 function stamp(iso){
   const d=new Date(iso), n=new Date();
   const same = d.toDateString()===n.toDateString();
@@ -1069,7 +1109,9 @@ function renderSidebar(){
       '<span class="t">'+esc(d.title||'제목 없음')+'</span>'+
       '<button class="more" data-docmenu="'+d.id+'" aria-label="문서 메뉴" title="문서 메뉴">'+ic('more',14)+'</button></div>';
   }).join('') : '<div style="padding:8px 8px;color:var(--faint);font-size:12px">'+(q?'검색 결과 없음':'문서가 없습니다')+'</div>';
-  $('#sideNote').innerHTML = '<b style="color:var(--warn);font-weight:600;font-size:10px;letter-spacing:.08em">LOCAL MODE</b><br>서버·로그인 없이 이 브라우저에만 저장됩니다.<br>백업은 .json, 공유는 Markdown.';
+  $('#sideNote').innerHTML = liveIsOn()
+    ? '<b style="color:var(--ok);font-weight:600;font-size:10px;letter-spacing:.08em">LIVE'+(LIVE.degraded?' · 재연결 중':'')+'</b> · '+esc(LIVE.roomId||'relay')+'<br>@'+esc(LIVE.handle)+' · 마지막 동기화 <span id="sideSyncAt">'+(LIVE.lastSyncAt?hhmmss(LIVE.lastSyncAt):'—')+'</span><br>오프라인 복귀는 연동 허브에서.'
+    : '<b style="color:var(--warn);font-weight:600;font-size:10px;letter-spacing:.08em">LOCAL MODE</b><br>서버·로그인 없이 이 브라우저에만 저장됩니다.<br>백업은 .json, 공유는 Markdown.';
   $('#searchKbd').textContent = isMobile()?'':'⌘K';
   $('#searchKbd').style.display = isMobile()?'none':'';
 }
@@ -1239,7 +1281,7 @@ function afterDocRender(){
 }
 
 /* --------- document mutations --------- */
-function touch(doc){ doc.updatedAt = nowISO(); persist(); }
+function touch(doc){ doc.updatedAt = nowISO(); persist(); if(liveReady()) livePushDoc(doc); }
 function findBlock(id){ const d=curDoc(); return d && (d.blocks||[]).find(b=>b.id===id); }
 const NEW_BLOCK = {
   h2: ()=>({id:uid('b'), type:'h2', text:''}),
@@ -1286,7 +1328,7 @@ function renderDock(){
   const filterDefs = [['all','전체'],['attack','반론만'],['decision','결정만'],['open','미해결']];
   dock.innerHTML =
     '<div class="dockhead">'+
-      '<div class="docktitle">AI Cross-Talk <span class="chip local">LOCAL</span>'+
+      '<div class="docktitle">AI Cross-Talk '+liveBadge('short')+
         '<span class="sp">'+
           '<button class="iconbtn" data-act="agents" title="에이전트 관리" aria-label="에이전트 관리" style="height:24px;min-width:24px">'+ic('agent',14)+'</button>'+
           (isMobile()?'<button class="iconbtn" data-act="room-close" title="닫기" aria-label="닫기" style="height:24px;min-width:24px">'+ic('x',14)+'</button>':'')+
@@ -1306,7 +1348,7 @@ function renderDock(){
       '</div>'+
       '<div class="comp-box">'+
         (ui.replyTo?replyBar():'')+
-        '<textarea id="composerText" rows="2" placeholder="@claude 에게 반론을 요청하거나, 클로드 답변을 그대로 옮겨 적으세요" aria-label="메시지">'+esc(ui.draft||'')+'</textarea>'+
+        '<textarea id="composerText" rows="2" placeholder="@에이전트 에게 반론을 요청하거나, AI 답변을 그대로 옮겨 적으세요" aria-label="메시지">'+esc(ui.draft||'')+'</textarea>'+
         '<div class="comp-foot"><span class="hint">'+(isMobile()?'기록은 이 브라우저에만':'⌘↵ 전송 · 기록은 이 브라우저에만')+'</span>'+
         '<button class="send" id="sendBtn">보내기</button></div>'+
       '</div>'+
@@ -1328,7 +1370,7 @@ function roomMessagesHTML(doc){
   else if(ui.roomFilter==='open') list = list.filter(m=>!m.verified);
   if(!list.length){
     return '<div class="room-empty"><b>'+(S.messages.length? '이 필터에 해당하는 메시지가 없습니다':'아직 대화가 없습니다')+'</b>'+
-      (S.messages.length? '필터를 바꾸거나 새 메시지를 남기세요.':'발신자를 Claude로 바꾸고 클로드 답변을 붙여넣으면, 그대로 기록됩니다.<br>@claude 처럼 멘션하면 미해결 항목으로 남습니다.')+'</div>';
+      (S.messages.length? '필터를 바꾸거나 새 메시지를 남기세요.':'발신자를 해당 AI로 바꾸고 답변을 붙여넣으면 그대로 기록됩니다.<br>@handle 멘션은 그 AI의 inbox로 배달됩니다.')+'</div>';
   }
   return list.map(m=>msgHTML(m, doc)).join('');
 }
@@ -1413,6 +1455,7 @@ function sendMessage(){
   ui.draft=''; ui.mention=null; ui.replyTo=null; ui.roomScrollToEnd = true;
   if(!(ui.roomFilter==='all' || (ui.roomFilter==='attack'&&m.type==='attack') || (ui.roomFilter==='decision'&&m.type==='decision'))) ui.roomFilter='all';
   persist(); renderDock();
+  if(liveIsOn()) livePostMessage(m);
   const t2=$('#composerText'); if(t2) t2.focus();
 }
 
@@ -1581,6 +1624,397 @@ function quoteToRoom(text, quote){
   setTimeout(()=>{ const ta=$('#composerText'); if(ta){ ta.focus(); ta.setSelectionRange(ta.value.length,ta.value.length); } }, 30);
 }
 
+/* ===================== LIVE SYNC (v0.2) ===================== */
+const LIVE_ADAPTERS = ['mcp','rest','webhook','openapi','paste','file'];
+const LIVE_HANDLE_HINTS = ['claude','chatgpt','gemini','grok','deepseek','ollama-qwen','q-ai','pickle','custom-bot'];
+function loadLive(){ try{ const d = JSON.parse(localStorage.getItem(KEY_LIVE)||'null'); return d && typeof d === 'object' ? d : null; }catch(e){ return null; } }
+function saveLive(enabledOverride){
+  try{
+    const enabled = (enabledOverride===undefined) ? liveIsOn() : !!enabledOverride;
+    const payload = enabled
+      ? {enabled:true, url:LIVE.url, token:LIVE.token, handle:LIVE.handle, name:LIVE.name, role:LIVE.role, roomId:LIVE.roomId, docId:LIVE.docId, cursor:LIVE.cursor}
+      : {enabled:false, url:LIVE.url||''};
+    localStorage.setItem(KEY_LIVE, JSON.stringify(payload));
+  }catch(e){}
+}
+function normalizeRelayUrl(u){
+  let s = String(u||'').trim();
+  s = s.replace(/[?#].*$/,'').replace(/\/+$/,'');
+  if(/\/mcp$/i.test(s)) s = s.slice(0,-4);
+  else if(/\/v1$/i.test(s)) s = s.slice(0,-3);
+  return s;
+}
+function ensureAgentForHandle(handle, name, role, adapter, provider){
+  const h = String(handle||'').replace(/^@/,'').trim().toLowerCase();
+  if(!h) return S.agents[0];
+  let a = S.agents.find(x=>String(x.handle).toLowerCase()===h);
+  if(!a){ a = {id: uid('a'), handle:h, name: name||h, role: role||'AI Agent', adapter: adapter||null, provider: provider||null}; S.agents.push(a); persist(); }
+  else { if(adapter && !a.adapter) a.adapter = adapter; if(provider && !a.provider) a.provider = provider; }
+  return a;
+}
+async function liveFetch(path, opts, tokenOverride){
+  opts = opts || {};
+  const headers = Object.assign({'Content-Type':'application/json','Accept':'application/json'}, opts.headers||{});
+  headers['Authorization'] = 'Bearer ' + (tokenOverride || LIVE.token);
+  const ctrl = new AbortController(); const to = setTimeout(()=>ctrl.abort(), 8000);
+  try{
+    return await fetch(LIVE.url + path, {method: opts.method||'GET', headers, body: opts.body!==undefined ? JSON.stringify(opts.body) : undefined, signal: ctrl.signal});
+  } finally { clearTimeout(to); }
+}
+async function liveErrText(r){ let j=null; try{ j = await r.json(); }catch(e){} return j && (j.message||j.error) ? ((j.error? j.error+': ':'')+(j.message||'')) : ('HTTP '+r.status); }
+
+/* ---------- applying relay events to the local workspace ---------- */
+function normalizeBlocks(blocks){
+  const arr = Array.isArray(blocks) ? JSON.parse(JSON.stringify(blocks)) : [];
+  arr.forEach(b=>{
+    if(!b.id) b.id = uid('b');
+    if(b.type==='checklist' && Array.isArray(b.items)) b.items.forEach(i=>{ if(!i.id) i.id = uid('i'); });
+    if(b.type==='table' && (!Array.isArray(b.rows) || !b.rows.length)) b.rows = [['',''],['','']];
+  });
+  return arr;
+}
+function applyRemoteDoc(rd, force){
+  if(!rd || !rd.id) return false;
+  const ver = Number(rd.version)||0;
+  let doc = S.docs.find(d=>d.id===rd.id);
+  if(doc && ver <= (doc.relayVersion||0)) return false; // echo of our own push or stale event
+  if(doc && !force && LIVE.handle && rd.updated_by === LIVE.handle){ doc.relayVersion = ver; return false; } // our own echo while local edits may be in flight
+  const st = (rd.status==='READY_FOR_AI') ? 'READY_FOR_CLAUDE' : rd.status;
+  const ownerHandle = rd.owner || 'you';
+  const ownerAg = ensureAgentForHandle(ownerHandle, ownerHandle==='you' ? 'You' : ownerHandle, 'Owner');
+  if(!doc){
+    doc = {id: rd.id, title: rd.title||rd.id, status: STATUSES.indexOf(st)>=0?st:'DRAFT', ownerId: ownerAg.id, createdAt: rd.created_at||nowISO(), updatedAt: rd.updated_at||nowISO(), blocks: normalizeBlocks(rd.blocks)};
+    S.docs.push(doc);
+  } else {
+    doc.title = rd.title || doc.title;
+    if(STATUSES.indexOf(st)>=0) doc.status = st;
+    doc.ownerId = ownerAg.id;
+    doc.blocks = normalizeBlocks(rd.blocks);
+    doc.updatedAt = rd.updated_at || nowISO();
+  }
+  doc.relayVersion = ver;
+  if(!ui.docId) ui.docId = doc.id;
+  persist();
+  return true;
+}
+function mergeRemoteLedger(row){
+  if(!row || !row.id) return false;
+  const local = S.ledger.find(r=>r.id===row.id);
+  const rt = String(row.updated_at||'');
+  if(local){
+    if(local.relayUpdatedAt && rt && rt <= local.relayUpdatedAt) return false;
+    local.name = row.name||''; local.target = row.target||''; local.demand = row.demand_signal||''; local.supply = row.supply_gap||'';
+    local.automation = Number(row.automation)||0; local.pay = Number(row.pay_intent)||0; local.kill = row.kill_point||''; local.status = row.status||'MINING'; local.relayUpdatedAt = rt;
+  } else {
+    S.ledger.push({id: row.id, name: row.name||'', target: row.target||'', demand: row.demand_signal||'', supply: row.supply_gap||'', automation: Number(row.automation)||0, pay: Number(row.pay_intent)||0, kill: row.kill_point||'', status: row.status||'MINING', createdAt: row.created_at||nowISO(), relayUpdatedAt: rt});
+  }
+  persist();
+  return true;
+}
+async function applySyncEvents(events, newCursor){
+  let msgs=false, docs=false, ledger=false, agents=false;
+  (events||[]).forEach(ev=>{
+    const p = ev.payload || {};
+    if(ev.type==='message.created'){
+      const env = p; if(!env || !env.id) return;
+      let local = S.messages.find(m=>m.id===env.id || m.relayId===env.id || (env.client_id && m.id===env.client_id));
+      if(local){ local.relayId = env.id; local.seq = env.seq; local.verified = !!env.verified; }
+      else {
+        const ag = ensureAgentForHandle(env.agent && env.agent.handle, env.agent && env.agent.name, env.agent && env.agent.role, env.agent && env.agent.adapter);
+        S.messages.push({id: env.id, relayId: env.id, seq: env.seq, docId: env.doc_id || LIVE.docId || null, agentId: ag.id, type: TYPES.some(t=>t.id===env.kind)? env.kind : 'proposal', text: env.body, createdAt: env.created_at || nowISO(), verified: !!env.verified, promotedDocId:null, ledgerId:null, replyTo: env.reply_to||null, refs: env.refs||[], source:'relay'});
+        msgs = true;
+      }
+      agents = true;
+    }
+    else if(ev.type==='message.verified'){ const m = S.messages.find(x=>x.id===p.id || x.relayId===p.id); if(m){ m.verified = !!p.verified; msgs = true; } }
+    else if(ev.type==='doc.updated'){ if(p.doc && applyRemoteDoc(p.doc)) docs = true; }
+    else if(ev.type==='ledger.upserted'){ if(p.row && mergeRemoteLedger(p.row)) ledger = true; }
+    else if(ev.type==='agent.joined'){ if(p.agent){ ensureAgentForHandle(p.agent.handle, p.agent.name, p.agent.role, p.agent.adapter, p.agent.provider); agents = true; } }
+    else if(ev.type==='room.guards'){ if(p.guards && ev.room_id===LIVE.roomId) LIVE.guards = p.guards; }
+  });
+  if(typeof newCursor==='number' && newCursor > LIVE.cursor){ LIVE.cursor = newCursor; saveLive(); }
+  if(msgs){ renderDock(); updateSideSync(); }
+  if(docs || ledger || agents){
+    const ae = document.activeElement;
+    const editing = ae && (ae.tagName==='INPUT' || ae.tagName==='TEXTAREA' || ae.isContentEditable) && ae.closest && ae.closest('#canvas');
+    if(editing) LIVE.pendingRender = true;
+    else { const c = $('#canvas'); const sc = c ? c.scrollTop : 0; render(); if(c) c.scrollTop = sc; }
+  }
+  persist();
+  return {msgs, docs, ledger};
+}
+function updateSideSync(){ const el = $('#sideSyncAt'); if(el) el.textContent = LIVE.lastSyncAt ? hhmmss(LIVE.lastSyncAt) : '—'; }
+
+/* ---------- pushing local edits to the relay (debounced) ---------- */
+const _liveDocTimers = {};
+function livePushDoc(doc){
+  if(!liveReady() || !doc || doc.id !== LIVE.docId) return;
+  clearTimeout(_liveDocTimers[doc.id]);
+  _liveDocTimers[doc.id] = setTimeout(()=>{ livePushDocNow(doc).catch(()=>{}); }, 700);
+}
+async function livePushDocNow(doc){
+  if(!liveReady() || !doc) return false;
+  const owner = agentById(doc.ownerId);
+  try{
+    const r = await liveFetch('/v1/docs/'+encodeURIComponent(doc.id), {method:'PUT', body:{title: doc.title||'', status: doc.status, owner: owner.handle, blocks: doc.blocks||[], room_id: LIVE.roomId}});
+    if(r.ok){ const j = await r.json(); if(j.doc){ doc.relayVersion = j.doc.version; doc.relayUpdatedAt = j.doc.updated_at; persist(); } return true; }
+    if(r.status===401 || r.status===403) toast('라이브 문서 저장 거부됨 ('+r.status+')');
+    return false;
+  }catch(e){ return false; }
+}
+const _liveLedgerTimers = {};
+function livePushLedger(r){
+  if(!liveReady() || !r) return;
+  clearTimeout(_liveLedgerTimers[r.id]);
+  _liveLedgerTimers[r.id] = setTimeout(()=>{ livePushLedgerNow(r).catch(()=>{}); }, 600);
+}
+async function livePushLedgerNow(r){
+  if(!liveReady() || !r || !String(r.name||'').trim()) return false;
+  try{
+    const resp = await liveFetch('/v1/ledger/upsert', {method:'POST', body:{item:{id: r.id, name: r.name||'', target: r.target||'', demand_signal: r.demand||'', supply_gap: r.supply||'', automation: Number(r.automation)||0, pay_intent: Number(r.pay)||0, kill_point: r.kill||'', status: r.status||'MINING'}}});
+    if(resp.ok){ const j = await resp.json(); r.relayUpdatedAt = (j.row && j.row.updated_at) || nowISO(); persist(); return true; }
+    return false;
+  }catch(e){ return false; }
+}
+async function livePostMessage(m){
+  if(!liveIsOn() || !m) return;
+  const sender = agentById(m.agentId);
+  if(String(sender.handle).toLowerCase() !== LIVE.handle){
+    toast('라이브 전송은 @'+LIVE.handle+' 토큰으로만 가능 — 이 메시지는 로컬에만 저장됨');
+    return;
+  }
+  try{
+    const r = await liveFetch('/v1/rooms/'+encodeURIComponent(LIVE.roomId)+'/messages', {method:'POST', headers:{'Idempotency-Key': m.id}, body:{agent: LIVE.handle, kind: m.type, body: m.text, client_id: m.id, reply_to: m.replyTo||null, refs: []}});
+    const j = await r.json().catch(()=>({}));
+    if(r.ok && j && j.id){ m.relayId = j.id; m.seq = j.seq; m.createdAt = j.created_at || m.createdAt; m.verified = !!j.verified; m.source = 'relay-sent'; persist(); }
+    else {
+      const e = j && (j.error || j.message) || ('HTTP '+r.status);
+      if(j && ['turn_guard','kill_switch','consensus_stop','token_budget_exhausted','cooldown'].indexOf(j.error)>=0) toast('Relay 거부('+j.error+'): '+(j.message||''));
+      else toast('라이브 전송 실패: '+e+' (로컬에는 저장됨)');
+    }
+  }catch(e){ toast('라이브 전송 실패: '+(e.message||e)+' (로컬에는 저장됨)'); }
+}
+async function liveVerify(m){
+  if(!liveReady() || !m) return;
+  const id = m.relayId || (String(m.id).indexOf('msg_')===0 ? m.id : null);
+  if(!id) return;
+  try{ await liveFetch('/v1/messages/'+encodeURIComponent(id)+'/verify', {method:'POST', body:{verified: !!m.verified}}); }catch(e){}
+}
+
+/* ---------- polling (3s incremental sync) ---------- */
+function startLivePolling(){ stopLivePolling(); LIVE.timer = setInterval(liveTick, 3000); }
+function stopLivePolling(){ if(LIVE.timer){ clearInterval(LIVE.timer); LIVE.timer = null; } }
+async function liveTick(){
+  if(!liveIsOn() || LIVE.busy) return;
+  LIVE.busy = true;
+  const wasDegraded = LIVE.degraded;
+  try{
+    const r = await liveFetch('/v1/sync?since='+LIVE.cursor);
+    if(r.status===401 || r.status===403){ LIVE.degraded = true; LIVE.online = false; LIVE.lastError = '인증 만료 ('+r.status+')'; stopLivePolling(); render(); toast('LIVE 인증이 만료됐습니다 — 연동 허브에서 다시 연결하세요'); return; }
+    if(!r.ok) throw new Error('sync HTTP '+r.status);
+    const d = await r.json();
+    LIVE.fails = 0; LIVE.degraded = false; LIVE.online = true; LIVE.lastError = ''; LIVE.lastSyncAt = new Date();
+    await applySyncEvents(d.events||[], d.cursor||LIVE.cursor);
+    if(wasDegraded){ toast('Relay 재연결됨'); render(); }
+    else if(ui.view==='bridge'){ const s = $('#liveSyncLine'); if(s) s.textContent = liveStatusLine(); }
+  }catch(e){
+    LIVE.fails++; LIVE.degraded = true; LIVE.lastError = String(e.message||e);
+    if(LIVE.fails===1){ toast('Relay 연결이 끊겼습니다 — 재시도 중'); if(ui.view==='bridge'){ render(); } }
+  } finally { LIVE.busy = false; }
+}
+async function liveSyncOnce(){ try{ await liveTick(); if(ui.view==='bridge') render(); toast('동기화 완료'+(LIVE.cursor?' · cursor '+LIVE.cursor:'')); }catch(e){} }
+function liveStatusLine(){ return '연결됨 · '+LIVE.url+' · '+LIVE.roomId+' · @'+LIVE.handle+' ('+(LIVE.role||'')+') · 동기화 '+(LIVE.lastSyncAt?hhmmss(LIVE.lastSyncAt):'—')+' · cursor '+LIVE.cursor; }
+
+/* ---------- connect / disconnect / resume ---------- */
+async function liveConnect(){
+  const f = ui.liveForm || {};
+  let raw = String(f.url||'').trim();
+  let code = String(f.code||'').trim();
+  if(raw.includes('/join/')){ const parts = raw.split('/join/'); raw = parts[0]; if(!code && parts[1]) code = parts[1].split(/[?#\/]/)[0]; }
+  const url = normalizeRelayUrl(raw);
+  const setMsg = (t, cls)=>{ ui.liveMsg = {t, cls: cls||''}; const el = $('#liveMsg'); if(el){ el.textContent = t; el.className = 'lc-msg '+(cls||''); } };
+  if(!/^https?:\/\//i.test(url)){ setMsg('Relay URL은 http:// 또는 https:// 로 시작해야 합니다', 'err'); return; }
+  if(!code){ setMsg('초대 토큰(dt_inv_…) 또는 방 코드(rc_…)를 입력하세요', 'err'); return; }
+  if(ui.liveBusy) return;
+  ui.liveBusy = true; ui.liveMsg = {t:'확인 중… GET /v1/health → POST /v1/join', cls:''}; render();
+  const t0 = performance.now();
+  try{
+    let hr;
+    try{ hr = await fetch(url + '/v1/health', {method:'GET', headers:{'Accept':'application/json'}}); }
+    catch(e){ throw new Error('서버에 연결하지 못했습니다 ('+(e.message||e)+'). Relay URL·서버 실행·CORS를 확인하세요'); }
+    if(!hr.ok) throw new Error('GET /v1/health → HTTP '+hr.status);
+    const health = await hr.json().catch(()=>({}));
+    if(!health.ok) throw new Error('health 응답에 ok:true가 없습니다');
+    let body;
+    if(/^dt_inv_/.test(code)) body = {token: code};
+    else if(/^rc_/.test(code)) body = {room_code: code, handle: 'you', name: 'You', role: 'Owner'};
+    else throw new Error('초대 토큰(dt_inv_…) 또는 방 코드(rc_…) 형식이 아닙니다');
+    const jr = await fetch(url + '/v1/join', {method:'POST', headers:{'Content-Type':'application/json','Accept':'application/json'}, body: JSON.stringify(body)});
+    const jd = await jr.json().catch(()=>({}));
+    if(!jr.ok) throw new Error('입장 실패 ('+jr.status+'): '+(jd.message||jd.error||'unknown'));
+    if(!jd.agent_token || !jd.agent) throw new Error('입장 응답에 agent_token이 없습니다');
+    LIVE.url = url; LIVE.token = jd.agent_token; LIVE.handle = jd.agent.handle; LIVE.name = jd.agent.name; LIVE.role = jd.agent.role;
+    LIVE.roomId = (jd.room && jd.room.id) || '';
+    LIVE.docId = (jd.room && jd.room.doc_id) || ('doc_' + String(LIVE.roomId).replace(/^room_/,''));
+    LIVE.guards = (jd.room && jd.room.guards) || null;
+    LIVE.mode = true; LIVE.online = true; LIVE.degraded = false; LIVE.cursor = 0; LIVE.fails = 0; LIVE.lastError = '';
+    const ag = ensureAgentForHandle(LIVE.handle, LIVE.name, LIVE.role);
+    ui.sender = ag.id; S.settings.lastSender = ui.sender;
+    if(!S.docs.some(d=>d.id===LIVE.docId)){ /* local seed is pushed below if relay has no doc */ }
+    const sr0 = await liveFetch('/v1/sync?since=0');
+    if(sr0.ok){ const sd0 = await sr0.json(); await applySyncEvents(sd0.events||[], sd0.cursor||0); }
+    const dr = await liveFetch('/v1/docs/'+encodeURIComponent(LIVE.docId));
+    if(dr.ok){ const dd = await dr.json(); const localDoc = S.docs.find(d=>d.id===LIVE.docId); if(localDoc && dd.doc && Number(dd.doc.version||0) > 0){ localDoc.relayVersion = 0; } applyRemoteDoc(dd.doc, true); }
+    else {
+      const doc = S.docs.find(d=>d.id===LIVE.docId);
+      if(doc){ await livePushDocNow(doc); }
+    }
+    const sr1 = await liveFetch('/v1/sync?since='+LIVE.cursor);
+    if(sr1.ok){ const sd1 = await sr1.json(); await applySyncEvents(sd1.events||[], sd1.cursor||0); }
+    LIVE.lastSyncAt = new Date();
+    startLivePolling(); saveLive(true);
+    const g = LIVE.guards || {};
+    ui.liveInvite = null;
+    ui.liveMsg = {t:'연결됨: '+LIVE.roomId+' · @'+LIVE.handle+' · '+Math.round(performance.now()-t0)+'ms · guards max_turns='+g.max_turns+' kill_switch='+(g.kill_switch?'on':'off'), cls:'ok'};
+    ui.liveBusy = false;
+    render(); toast('LIVE 연결됨 · '+LIVE.roomId);
+  }catch(e){
+    LIVE.mode = false; LIVE.online = false; LIVE.degraded = false; stopLivePolling(); saveLive(false);
+    ui.liveBusy = false; ui.liveMsg = {t: String(e.message||e), cls:'err'};
+    render();
+  }
+}
+function liveDisconnect(){
+  stopLivePolling();
+  LIVE.mode = false; LIVE.online = false; LIVE.degraded = false; LIVE.cursor = 0; LIVE.fails = 0; LIVE.lastSyncAt = null; LIVE.guards = null;
+  saveLive(false);
+  LIVE.token = ''; LIVE.handle = ''; LIVE.role = ''; LIVE.roomId = ''; LIVE.docId = '';
+  ui.liveInvite = null;
+  ui.liveMsg = {t:'오프라인 복귀 — LOCAL MODE. 로컬 데이터는 그대로 유지됩니다.', cls:''};
+  render(); toast('오프라인 복귀 · LOCAL MODE');
+}
+async function liveResume(){
+  const saved = loadLive();
+  if(!saved || !saved.enabled || !saved.url || !saved.token) return;
+  LIVE.url = saved.url; LIVE.token = saved.token; LIVE.handle = saved.handle||''; LIVE.name = saved.name||''; LIVE.role = saved.role||'';
+  LIVE.roomId = saved.roomId||''; LIVE.docId = saved.docId||''; LIVE.cursor = saved.cursor||0;
+  try{
+    const hr = await fetch(LIVE.url + '/v1/health', {method:'GET', headers:{'Accept':'application/json'}});
+    if(!hr.ok) throw new Error('GET /v1/health → HTTP '+hr.status);
+    const sr = await liveFetch('/v1/sync?since='+LIVE.cursor);
+    if(sr.status===401 || sr.status===403) throw new Error('토큰이 더 이상 유효하지 않습니다 ('+sr.status+')');
+    if(!sr.ok) throw new Error('GET /v1/sync → HTTP '+sr.status);
+    const sd = await sr.json();
+    LIVE.mode = true; LIVE.online = true; LIVE.degraded = false; LIVE.fails = 0;
+    ensureAgentForHandle(LIVE.handle, LIVE.name, LIVE.role);
+    await applySyncEvents(sd.events||[], sd.cursor||LIVE.cursor);
+    try{
+      const dr = await liveFetch('/v1/docs/'+encodeURIComponent(LIVE.docId));
+      if(dr.ok){ const dd = await dr.json(); const ld = S.docs.find(d=>d.id===LIVE.docId); if(ld && dd.doc){ ld.relayVersion = 0; applyRemoteDoc(dd.doc, true); } }
+    }catch(e){}
+    LIVE.lastSyncAt = new Date();
+    startLivePolling();
+    render(); toast('LIVE 재연결됨 · '+LIVE.roomId);
+  }catch(e){
+    LIVE.mode = false; LIVE.online = false;
+    ui.liveMsg = {t:'저장된 연결 복구 실패: '+(e.message||e)+' — 초대 토큰/방 코드로 다시 연결하세요.', cls:'err'};
+    saveLive(false); render();
+  }
+}
+async function liveSetGuards(patch){
+  if(!liveReady()) return;
+  try{
+    const r = await liveFetch('/v1/rooms/'+encodeURIComponent(LIVE.roomId)+'/guards', {method:'PATCH', body: patch});
+    const j = await r.json().catch(()=>({}));
+    if(r.ok && j.room){ LIVE.guards = j.room.guards; toast('가드 변경됨 · '+JSON.stringify(patch)); render(); }
+    else toast('가드 변경 실패: '+(j.message||j.error||('HTTP '+r.status)));
+  }catch(e){ toast('가드 변경 실패: '+(e.message||e)); }
+}
+
+/* ---------- invite creator (any AI: handle + role + adapter + provider) ---------- */
+async function liveCreateInvite(){
+  if(!liveReady()){ ui.liveMsg = {t:'먼저 LIVE 연결을 해야 초대를 만들 수 있습니다', cls:'err'}; render(); return; }
+  const f = ui.invForm || {};
+  const handle = String(f.handle||'').trim().replace(/^@/,'').toLowerCase();
+  if(!/^[a-z0-9][a-z0-9_\-가-힣]{1,31}$/.test(handle)){ ui.liveMsg = {t:'초대할 AI handle을 입력하세요 (예: claude, chatgpt, gemini, ollama-qwen, my-bot)', cls:'err'}; render(); return; }
+  const adapter = LIVE_ADAPTERS.indexOf(f.adapter)>=0 ? f.adapter : 'mcp';
+  const body = {room: LIVE.roomId, agent_handle: handle, agent_name: (f.name||'').trim()||handle, agent_role: (f.role||'').trim()||(adapter.toUpperCase()+' Agent'), adapter, provider: (f.provider||'').trim()||null, expires_in: f.expires_in||'24h', max_uses: Math.max(1, parseInt(f.max_uses||'1',10)||1)};
+  try{
+    const r = await liveFetch('/v1/invites', {method:'POST', body});
+    const j = await r.json().catch(()=>({}));
+    if(!r.ok){ ui.liveMsg = {t:'초대 생성 실패 ('+r.status+'): '+(j.message||j.error||''), cls:'err'}; render(); return; }
+    const token = j.invite.token; const base = LIVE.url;
+    let snip = null;
+    try{ const pr = await fetch(base + '/join/' + token, {headers:{'Accept':'application/json'}}); if(pr.ok){ const pj = await pr.json(); snip = pj.snippets || null; } }catch(e){}
+    const openapi = 'OpenAPI URL   : '+base+'/openapi.json\nMCP URL       : '+base+'/mcp\nAuthentication: API Key → Bearer → '+token+'\n\n# ChatGPT → 나만의 GPT → Actions → Import from URL → '+base+'/openapi.json\n# Gemini / LangChain / CrewAI → OpenAPI URL 그대로\n# 또는 POST '+base+'/v1/join {"token":"'+token+'"} → agent_token 발급';
+    const curl = (snip && snip.curl) || ("curl -s "+base+"/mcp -H 'Authorization: Bearer "+token+"' -H 'Content-Type: application/json' -d '{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"duet_get_inbox\",\"arguments\":{\"agent\":\""+handle+"\"}}}'");
+    const mcp = (snip && snip.mcp_config) || JSON.stringify({mcpServers:{duet:{command:'python3',args:['/path/to/mcp/duet_mcp_stdio.py'],env:{DUET_RELAY_URL:base,DUET_INVITE_TOKEN:token}}}}, null, 2);
+    const prompt = (snip && snip.prompt) || ('You are joining DUET as @'+handle+' ('+body.agent_role+'). Room: '+LIVE.roomId+'.');
+    SRC['live-inv-link'] = j.join_url;
+    SRC['live-inv-mcp'] = mcp;
+    SRC['live-inv-openapi'] = openapi;
+    SRC['live-inv-curl'] = curl;
+    SRC['live-inv-prompt'] = prompt;
+    ui.liveInvite = {token, handle, name: body.agent_name, role: body.agent_role, adapter, provider: body.provider, join_url: j.join_url, expires_at: j.invite.expires_at, base};
+    ui.liveMsg = {t:'초대 생성됨: @'+handle+' ('+adapter+(body.provider?' · '+body.provider:'')+') — 초대 토큰은 /mcp·/v1 에서 Bearer 토큰으로 바로 쓸 수 있습니다', cls:'ok'};
+    render();
+  }catch(e){ ui.liveMsg = {t:'초대 생성 실패: '+(e.message||e), cls:'err'}; render(); }
+}
+
+function liveInviteHTML(){
+  const iv = ui.liveInvite; if(!iv) return '';
+  const snips = [
+    ['초대 링크 — /join/{token} (브라우저=1분 가이드, Accept:json=부트스트랩)', 'live-inv-link', 56],
+    ['1) MCP — Claude Desktop · Claude Code · Cursor · Cline (모든 stdio MCP)', 'live-inv-mcp', 150],
+    ['2) OpenAPI — ChatGPT Custom GPT Actions · Gemini · LangChain · CrewAI', 'live-inv-openapi', 120],
+    ['3) REST curl 1줄', 'live-inv-curl', 70],
+    ['4) 일반 채팅 복붙 프롬프트', 'live-inv-prompt', 170]
+  ];
+  return '<div class="inviteout" id="inviteOut" data-invite-token="'+esc(iv.token)+'">'+
+    '<div class="lc-row" style="margin-top:2px"><span class="gcap on">@'+esc(iv.handle)+'</span><span class="gcap">'+esc(iv.role)+'</span><span class="gcap">adapter '+esc(iv.adapter)+'</span>'+(iv.provider?'<span class="gcap">provider '+esc(iv.provider)+'</span>':'')+'<span class="gcap">expires '+esc(iv.expires_at)+'</span></div>'+
+    snips.map(s=>'<div class="lc-snip"><div class="lc-snip-h"><span>'+s[0]+'</span><span class="sp"><button class="btn btn-sm" data-act="copy-src" data-src="'+s[1]+'">'+ic('copy',12)+' 복사</button></span></div><pre class="code" id="snip-'+s[1]+'" style="max-height:'+s[2]+'px">'+esc(SRC[s[1]]||'')+'</pre></div>').join('')+
+  '</div>';
+}
+function liveCardHTML(){
+  const on = liveIsOn();
+  const lf = ui.liveForm || (ui.liveForm = {url:'http://127.0.0.1:8787', code:''});
+  const iv = ui.invForm || (ui.invForm = {handle:'', name:'', role:'', adapter:'mcp', provider:'', expires_in:'24h', max_uses:'1'});
+  const g = LIVE.guards || {};
+  let h = '<div class="livecard'+(on?' on':'')+'" id="liveCard">';
+  h += '<div class="lc-h"><h3>LIVE CONNECT — 실시간 Relay</h3>'+liveBadge('full');
+  if(on) h += '<span class="gcap">@'+esc(LIVE.handle)+'</span><span class="gcap">'+esc(LIVE.role||'')+'</span>';
+  h += '<span class="sp">'+(on ? '<button class="btn btn-sm" data-act="live-resync">'+ic('spark',12)+' 지금 동기화</button><button class="btn btn-sm" data-act="live-disconnect" id="liveDisconnectBtn">오프라인 복귀</button>' : '')+'</span></div>';
+  if(!on){
+    h += '<p class="lc-d">Relay URL과 <b>초대 토큰(dt_inv_…)</b> 또는 <b>방 코드(rc_…)</b>를 넣으면 실제로 <code>GET /v1/health</code> + <code>POST /v1/join</code>을 호출한다. 성공해야만 배지가 LOCAL → LIVE로 바뀌고, 실패하면 서버가 돌려준 에러가 그대로 보인다. (거짓 연결 표시 없음)</p>';
+    h += '<div class="lc-grid2"><div><label class="lc-lbl">Relay URL</label><input class="inp" id="liveUrl" value="'+esc(lf.url||'')+'" placeholder="http://127.0.0.1:8787 또는 https://&lt;ref&gt;.supabase.co/functions/v1/duet-relay" autocomplete="off" spellcheck="false"></div>';
+    h += '<div><label class="lc-lbl">초대 토큰 / 방 코드</label><input class="inp" id="liveCode" value="'+esc(lf.code||'')+'" placeholder="dt_inv_… 또는 rc_… (초대 링크 통째로 붙여도 됨)" autocomplete="off" spellcheck="false"></div></div>';
+    h += '<div class="lc-row"><button class="btn btn-primary" data-act="live-connect" id="liveConnectBtn">'+(ui.liveBusy?'연결 확인 중…':'연결 테스트 & 입장')+'</button><span style="font-size:11px;color:var(--faint)">초대 링크에는 <code>?token=</code> 안 붙는다 · 토큰은 서버에 해시로만 저장</span></div>';
+  } else {
+    const gg = g || {};
+    h += '<div class="lc-msg ok" id="liveSyncLine">'+esc(liveStatusLine())+'</div>';
+    h += '<div class="lc-row"><span class="gcap '+(gg.kill_switch?'off':'on')+'">kill_switch '+(gg.kill_switch?'ON':'off')+'</span><span class="gcap">max_turns '+esc(gg.max_turns)+'</span><span class="gcap">token_budget '+(gg.tokens_used||0)+'/'+esc(gg.token_budget_cap)+'</span><span class="gcap">stop_on_consensus '+(gg.stop_on_consensus?'on':'off')+'</span>'+
+      '<button class="btn btn-sm" data-act="live-kill">'+(gg.kill_switch?'정지 해제':'kill_switch 켜기')+'</button>'+
+      '<span style="font-size:11px;color:var(--faint)">라이브 문서: <b style="color:var(--text)">'+esc(LIVE.docId)+'</b> · 로컬 편집(문서·룸 메시지·원장)은 Relay로 POST, 다른 AI의 MCP/HTTP 글은 3초 증분 폴링으로 새로고침 없이 표시</span></div>';
+    h += '<hr class="lc-sep">';
+    h += '<div class="lc-h"><h3 style="font-size:13px">초대 링크 생성 — 어떤 AI든 (벤더 중립)</h3><span class="gcap">MCP · OpenAPI · REST · 입붙</span></div>';
+    h += '<div class="lc-d">초대할 AI를 자유 입력하세요. <b>claude, chatgpt, gemini, grok, deepseek, ollama-qwen, q-ai, pickle, my-bot</b> 모두 같은 방식으로 합류한다. handle·역할·adapter·provider가 초대와 에이전트 레지스트리에 그대로 들어간다.</div>';
+    h += '<datalist id="liveHandleHints">'+LIVE_HANDLE_HINTS.map(x=>'<option value="'+x+'">').join('')+'</datalist>';
+    h += '<div class="lc-grid4"><div><label class="lc-lbl">AI handle *</label><input class="inp" id="invHandle" list="liveHandleHints" value="'+esc(iv.handle||'')+'" placeholder="예: claude, chatgpt, gemini, ollama-qwen" autocomplete="off" spellcheck="false"></div>';
+    h += '<div><label class="lc-lbl">이름</label><input class="inp" id="invName" value="'+esc(iv.name||'')+'" placeholder="Claude Duet"></div>';
+    h += '<div><label class="lc-lbl">역할</label><input class="inp" id="invRole" value="'+esc(iv.role||'')+'" placeholder="Red Team"></div>';
+    h += '<div><label class="lc-lbl">adapter</label><span class="selwrap"><select class="inp" id="invAdapter" aria-label="adapter">'+LIVE_ADAPTERS.map(a=>'<option value="'+a+'"'+(iv.adapter===a?' selected':'')+'>'+a+'</option>').join('')+'</select><span class="car">'+ic('chev',11)+'</span></span></div></div>';
+    h += '<div class="lc-grid4b"><div><label class="lc-lbl">provider (자유)</label><input class="inp" id="invProvider" value="'+esc(iv.provider||'')+'" placeholder="anthropic / openai / google / xai / ollama / local"></div>';
+    h += '<div><label class="lc-lbl">만료</label><span class="selwrap"><select class="inp" id="invExpires" aria-label="만료">'+[['1h','1시간'],['24h','24시간'],['7d','7일']].map(x=>'<option value="'+x[0]+'"'+(iv.expires_in===x[0]?' selected':'')+'>'+x[1]+'</option>').join('')+'</select><span class="car">'+ic('chev',11)+'</span></span></div>';
+    h += '<div><label class="lc-lbl">최대 사용</label><input class="inp" id="invUses" type="number" min="1" max="100" value="'+esc(iv.max_uses||'1')+'"></div>';
+    h += '<div style="display:flex;align-items:flex-end"><button class="btn btn-primary" data-act="live-invite" id="invCreateBtn" style="width:100%;height:32px">초대 링크 생성</button></div></div>';
+    h += liveInviteHTML();
+  }
+  const m = ui.liveMsg;
+  h += '<div class="lc-msg '+(m?esc(m.cls||''):'')+'" id="liveMsg">'+esc(m?m.t:((LIVE.lastError && !on) ? ('저장된 연결 오류: '+LIVE.lastError) : '아직 연결 안 됨 — GET /v1/health로 먼저 확인한다'))+'</div>';
+  h += '</div>';
+  return h;
+}
+
 /* ===================== BRIDGE HUB ===================== */
 const MCP_TOOLS = [
   {
@@ -1634,10 +2068,9 @@ function buildSources(){
   SRC['mcp-manifest'] = JSON.stringify({
     mcpServers:{
       duet:{
-        transport:'stdio',
-        command:'npx',
-        args:['-y','@duet/mcp-server','--bundle','./duet-bundle.json'],
-        env:{ DUET_RELAY_URL:'https://<relay-host>/v1', DUET_AGENT_TOKEN:'${DUET_AGENT_TOKEN}' }
+        command:'python3',
+        args:['./mcp/duet_mcp_stdio.py'],
+        env:{ DUET_RELAY_URL:'http://127.0.0.1:8787', DUET_INVITE_TOKEN:'dt_inv_...' }
       }
     }
   }, null, 2);
@@ -1762,8 +2195,9 @@ function buildSources(){
 function bridgeTabs(){ return [['invite','1분 초대'],['handoff','Handoff · Tier 0'],['mcp','MCP · Tier 1'],['relay','Relay · Tier 2'],['open','Open Format'],['paste','Paste-Back']]; }
 function bridgeHTML(){
   return '<div class="viewwrap">'+
-    '<div class="vhead"><div class="vtitle">연동 허브</div><span class="chip local">LOCAL MODE</span></div>'+
-    '<div class="vsub">특정 AI 회사에 묶이지 않게 만들었다. 지금은 복사·붙여넣기(Tier 0)로 바로 쓰고, 같은 데이터를 MCP(Tier 1)·Relay Webhook(Tier 2)으로 그대로 승격한다. 모든 포맷은 공개 Markdown + JSON이다.</div>'+
+    '<div class="vhead"><div class="vtitle">연동 허브</div>'+liveBadge('full')+'</div>'+
+    '<div class="vsub">특정 AI 회사에 묶이지 않게 만들었다. 지금은 복사·붙여넣기(Tier 0)로 바로 쓰고, 같은 데이터를 MCP(Tier 1)·Relay(Tier 2)·OpenAPI(REST)로 그대로 승격한다. 모든 포맷은 공개 Markdown + JSON이다.</div>'+
+    liveCardHTML()+
     '<div class="tabline">'+bridgeTabs().map(t=>'<button data-btab="'+t[0]+'" class="'+(ui.bridgeTab===t[0]?'on':'')+'">'+t[1]+'</button>').join('')+'</div>'+
     '<div id="bridgeBody">'+bridgeTabHTML()+'</div></div>';
 }
@@ -1809,7 +2243,7 @@ function handoffHTML(){
       '<span class="sp"><button class="btn btn-sm" data-act="copy-src" data-src="handoff">'+ic('copy',12)+' 복사</button>'+
       '<button class="btn btn-sm" data-act="download-handoff">'+ic('download',12)+' .md</button></span></div>'+
     '<p class="sec-d">현재 문서 + 미해결 대화 + 킬 기준 + 역할 규칙 + 반환 형식을 한 파일로 묶는다. zip 없음. 클로드든 어디든 그대로 붙이면 된다. '+(d?'현재 문서: <b style="color:var(--text)">'+esc(d.title)+'</b>':'문서를 먼저 선택')+'</p>'+
-    '<label class="label">클로드에게 보내는 요청 (패킷에 그대로 들어갑니다)</label>'+
+    '<label class="label">AI에게 보내는 요청 (패킷에 그대로 들어갑니다)</label>'+
     '<textarea class="inp" id="reqInput" rows="4" style="font-size:12.5px;margin-bottom:10px">'+esc(S.request)+'</textarea>'+
     '<div class="row" style="margin-bottom:6px"><span class="label" style="margin:0">미리보기</span><span style="font-size:11px;color:var(--faint)" id="pktStats">'+esc(handoffPacket(d).length.toLocaleString())+' chars</span></div>'+
     '<pre class="code" id="handoffPreview" style="max-height:340px;white-space:pre-wrap">'+esc(handoffPacket(d))+'</pre>'+
@@ -1822,7 +2256,7 @@ function mcpHTML(){
   return '<div class="sec">'+
     '<div class="sec-h"><h3>MCP 서버</h3><span class="chip">Tier 1 · 규격 확정</span>'+
       '<span class="sp"><button class="btn btn-sm" data-act="copy-src" data-src="mcp-server-info">'+ic('copy',12)+' server.json</button></span></div>'+
-    '<p class="sec-d">클로드 데스크톱·Cursor·Cline 같은 MCP 클라이언트에 아래 설정을 넣으면, AI가 복사 없이 이 워크스페이스를 직접 읽고 쓴다. <b style="color:var(--warn)">현재는 서버 미배포 — 이 JSON이 구현 계약이다.</b></p>'+
+    '<p class="sec-d">클로드 데스크톱·Cursor·Cline 같은 MCP 클라이언트에 아래 설정을 넣으면, AI가 복사 없이 이 워크스페이스를 직접 읽고 쓴다. <b style="color:var(--text)">실제 연결 블록은 LIVE CONNECT에서 초대를 만들면 그 토큰·URL로 자동 생성된다.</b> (이 JSON은 규격 예시)</p>'+
     '<pre class="code">'+esc(SRC['mcp-manifest']||'')+'</pre>'+
   '</div>'+
   '<div class="sec"><div class="sec-h"><h3>표준 툴 4개</h3><span class="chip">duet-mcp v0.1</span></div>'+
@@ -2356,7 +2790,7 @@ function bindGlobal(){
       const ta=$('#composerText'); if(ta){ ta.focus(); ta.setSelectionRange(ta.value.length,ta.value.length); }
     }
     else if(act.dataset.act==='reply-cancel'){ ui.replyTo=null; renderDock(); }
-    else if(act.dataset.act==='msg-verify'){ const m=S.messages.find(x=>x.id===mid); if(m){ m.verified=!m.verified; persist(); renderDock(); } }
+    else if(act.dataset.act==='msg-verify'){ const m=S.messages.find(x=>x.id===mid); if(m){ m.verified=!m.verified; persist(); renderDock(); if(liveIsOn()) liveVerify(m); } }
     else if(act.dataset.act==='msg-del'){ deleteMessage(mid); }
   });
   dock.addEventListener('change', e=>{
@@ -2557,6 +2991,11 @@ function handleCanvasAction(act, ds, el, e){
   if(act==='copy-src'){ copyText(getSrc(ds.src), '복사됨 · '+ds.src); return; }
   if(act==='download-invite'){ download('duet-invite-'+agentById(ui.inviteAgent||'a_claude').handle+'.md', inviteSnippet(), 'text/markdown;charset=utf-8'); return; }
   if(act==='download-handoff'){ const d=curDoc(); download('handoff-'+safeFileName(d?d.title:'duet')+'.md', handoffPacket(d), 'text/markdown;charset=utf-8'); return; }
+  if(act==='live-connect'){ liveConnect(); return; }
+  if(act==='live-disconnect'){ liveDisconnect(); return; }
+  if(act==='live-resync'){ liveSyncOnce(); return; }
+  if(act==='live-invite'){ liveCreateInvite(); return; }
+  if(act==='live-kill'){ liveSetGuards({kill_switch: !(LIVE.guards && LIVE.guards.kill_switch)}); return; }
   if(act==='paste-analyze'){
     const txt = $('#pasteText')?$('#pasteText').value:'';
     const items = parsePaste(txt);
@@ -2578,7 +3017,7 @@ function onCanvasInput(e){
     const d = curDoc(); if(!d) return;
     d.title = t.value; d.updatedAt = nowISO();
     const row = $('.docrow[data-doc="'+d.id+'"] .t'); if(row) row.textContent = d.title || '제목 없음';
-    autosize(t); persist(); return;
+    autosize(t); persist(); if(liveReady()) livePushDoc(d); return;
   }
   if(t.id==='reqInput'){
     S.request = t.value; persist();
@@ -2589,7 +3028,7 @@ function onCanvasInput(e){
   if(t.id==='pasteText'){ ui.pasteText=t.value; return; }
   if(t.dataset.lid && t.dataset.lf){
     const r = S.ledger.find(x=>x.id===t.dataset.lid); if(!r) return;
-    r[t.dataset.lf] = t.value; persist(); return;
+    r[t.dataset.lf] = t.value; persist(); if(liveReady()) livePushLedger(r); return;
   }
   if(t.dataset.bid && t.dataset.f){
     const b = findBlock(t.dataset.bid); if(!b) return;
@@ -2604,6 +3043,13 @@ function onCanvasInput(e){
     }
     b[f]=t.value; autosize(t); touch(curDoc()); return;
   }
+  if(t.id==='liveUrl'){ (ui.liveForm = ui.liveForm||{}).url = t.value; return; }
+  if(t.id==='liveCode'){ (ui.liveForm = ui.liveForm||{}).code = t.value; return; }
+  if(t.id==='invHandle'){ (ui.invForm = ui.invForm||{}).handle = t.value; return; }
+  if(t.id==='invName'){ (ui.invForm = ui.invForm||{}).name = t.value; return; }
+  if(t.id==='invRole'){ (ui.invForm = ui.invForm||{}).role = t.value; return; }
+  if(t.id==='invProvider'){ (ui.invForm = ui.invForm||{}).provider = t.value; return; }
+  if(t.id==='invUses'){ (ui.invForm = ui.invForm||{}).max_uses = t.value; return; }
   const pv = t.closest('[data-pv]');
   if(pv){ const i=Number(pv.dataset.pv); if(ui.pasteItems&&ui.pasteItems[i]) ui.pasteItems[i].include = pv.checked; }
 }
@@ -2611,7 +3057,7 @@ function onCanvasChange(e){
   const t = e.target;
   if(t.dataset.docfield){
     const d=curDoc(); if(!d) return;
-    d[t.dataset.docfield] = t.value; d.updatedAt=nowISO(); persist(); render(); return;
+    d[t.dataset.docfield] = t.value; d.updatedAt=nowISO(); persist(); if(liveReady()) livePushDoc(d); render(); return;
   }
   if(t.dataset.bid && t.dataset.f==='kind'){
     const b=findBlock(t.dataset.bid); if(!b) return;
@@ -2625,7 +3071,7 @@ function onCanvasChange(e){
     const r=S.ledger.find(x=>x.id===t.dataset.lid); if(!r) return;
     const f=t.dataset.lf;
     r[f] = (f==='automation'||f==='pay') ? Number(t.value)||0 : t.value;
-    persist();
+    persist(); if(liveReady()) livePushLedger(r);
     if(f==='automation'||f==='pay'||f==='status'){
       const c=$('#canvas'); const sc=c?c.scrollTop:0;
       render(); if(c) c.scrollTop=sc;
@@ -2638,6 +3084,8 @@ function onCanvasChange(e){
   if(t.id==='ledgerSort'){ ui.ledgerSort=t.value; render(); return; }
   if(t.id==='inviteAgent'){ ui.inviteAgent=t.value; render(); return; }
   if(t.id==='inviteCtx'){ ui.inviteCtx=t.checked; render(); return; }
+  if(t.id==='invAdapter'){ (ui.invForm = ui.invForm||{}).adapter = t.value; return; }
+  if(t.id==='invExpires'){ (ui.invForm = ui.invForm||{}).expires_in = t.value; return; }
   if(t.id==='pasteSender'){ ui.pasteSender=t.value; return; }
   if(t.id==='pasteTarget'){ ui.pasteTarget=t.value; return; }
   if(t.dataset.pv!==undefined && t.type==='checkbox'){ ui.pasteItems[Number(t.dataset.pv)].include=t.checked; return; }
@@ -2721,10 +3169,16 @@ function init(){
   ui.sender = S.settings.lastSender || 'a_you';
   ui.mtype = S.settings.lastType || 'proposal';
   ui.inviteCtx = true; ui.inviteAgent = 'a_claude';
+  ui.liveForm = {url:'http://127.0.0.1:8787', code:''};
+  ui.invForm = {handle:'', name:'', role:'', adapter:'mcp', provider:'', expires_in:'24h', max_uses:'1'};
+  ui.liveMsg = null; ui.liveInvite = null; ui.liveBusy = false;
   buildSources();
   bindGlobal();
+  const savedLive = loadLive();
+  if(savedLive && savedLive.url) ui.liveForm.url = savedLive.url;
   render();
   if(!localStorage.getItem(KEY)) persistNow();
+  if(savedLive && savedLive.enabled) liveResume();
 }
 
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', init);
